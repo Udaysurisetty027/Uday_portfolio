@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getAuth, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { getAuth, signInWithRedirect, GoogleAuthProvider } from 'firebase/auth';
 import { app } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -23,26 +23,29 @@ const GoogleIcon = () => (
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
   const auth = getAuth(app);
   const { toast } = useToast();
+
+  // The router is not used anymore in this flow, but keeping it in case of future needs.
+  // const router = useRouter(); 
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
-      toast({ title: 'Login successful!' });
-      router.push('/admin');
+      // Use signInWithRedirect instead of signInWithPopup
+      await signInWithRedirect(auth, provider);
+      // After redirecting to Google, the user will be sent back to this page.
+      // Firebase automatically handles the credential retrieval on page load.
+      // The useAuth hook will then detect the user and redirect to /admin.
     } catch (error) {
       console.error('Login failed:', error);
       toast({
         title: 'Login Failed',
-        description: 'Could not sign in with Google. Please try again.',
+        description: 'Could not start the sign-in process. Please try again.',
         variant: 'destructive',
       });
-    } finally {
-        setIsLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -60,7 +63,7 @@ export default function LoginPage() {
             ) : (
                 <GoogleIcon />
             )}
-            {isLoading ? 'Signing In...' : 'Sign In with Google'}
+            {isLoading ? 'Redirecting...' : 'Sign In with Google'}
           </Button>
         </CardContent>
       </Card>
