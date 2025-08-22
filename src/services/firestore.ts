@@ -2,12 +2,12 @@
 'use server';
 
 import { db } from '@/lib/firebase';
-import { collection, getDocs, addDoc, doc, updateDoc, deleteDoc, setDoc } from 'firebase/firestore';
+import { collection, getDocs, addDoc, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { revalidatePath } from 'next/cache';
 
 const defaultSkills = ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Firebase', 'Genkit'];
 const defaultProjects = [{
-    id: 'default-project',
+    id: 'default-project-1',
     title: 'AI-Powered Portfolio',
     description: 'This very portfolio, built with Next.js and featuring a Genkit-powered contact form.',
     technologies: ['Next.js', 'React', 'Genkit', 'Tailwind'],
@@ -23,17 +23,13 @@ export async function getSkills() {
     try {
         const skillsCol = collection(db, 'skills');
         const skillSnapshot = await getDocs(skillsCol);
-        const skillsList = skillSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        // @ts-ignore
+        const skillsList = skillSnapshot.docs.map(doc => doc.data().name);
 
         if (skillsList.length === 0) {
-            // No skills in DB, check if we can add some
-            for (const skill of defaultSkills) {
-                await addDoc(collection(db, 'skills'), { name: skill });
-            }
             return defaultSkills;
         }
-        // @ts-ignore
-        return skillsList.map(skill => skill.name);
+        return skillsList;
     } catch (error) {
         console.error("Error getting skills, returning default data:", error);
         return defaultSkills;
@@ -59,33 +55,27 @@ export async function deleteSkill(skillName: string) {
 }
 
 // Projects
-export async function getProjects() {
+export async function getProjects(): Promise<any[]> {
     try {
         const projectsCol = collection(db, 'projects');
         const projectSnapshot = await getDocs(projectsCol);
         let projectsList = projectSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 
         if (projectsList.length === 0) {
-            const defaultProjectData = {
-                title: 'AI-Powered Portfolio',
-                description: 'This very portfolio, built with Next.js and featuring a Genkit-powered contact form.',
-                technologies: ['Next.js', 'React', 'Genkit', 'Tailwind'],
-                liveUrl: '#',
-                githubUrl: '#',
-                image: 'https://placehold.co/600x400.png',
-                aiHint: 'code editor',
-            };
-            const newDocRef = await addDoc(collection(db, 'projects'), defaultProjectData);
-            projectsList = [{ id: newDocRef.id, ...defaultProjectData }];
+           return defaultProjects;
         }
         
         const typedProjects = projectsList as { id: string, title: string, description: string, technologies: string[], liveUrl: string, githubUrl: string, image: string, aiHint: string }[];
         
         return typedProjects.map(project => {
             try {
-                const url = new URL(project.image);
-                if (url.hostname !== 'placehold.co') {
-                    project.image = 'https://placehold.co/600x400.png';
+                if (project.image) {
+                    const url = new URL(project.image);
+                    if (url.hostname !== 'placehold.co') {
+                        project.image = 'https://placehold.co/600x400.png';
+                    }
+                } else {
+                     project.image = 'https://placehold.co/600x400.png';
                 }
             } catch (e) {
                 project.image = 'https://placehold.co/600x400.png';

@@ -3,9 +3,11 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    
+    // Allow public read/write access to all collections.
+    // This is not recommended for production apps, but is
+    // suitable for a simple portfolio.
     match /{document=**} {
-      // Allow read and write access to all documents
-      // for all users. This is not secure for production apps.
       allow read, write: if true;
     }
   }
