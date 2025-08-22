@@ -1,12 +1,47 @@
+
+'use client';
 import { SkillsManager } from '@/components/admin/SkillsManager';
 import { ProjectsManager } from '@/components/admin/ProjectsManager';
 import { getSkills, getProjects } from '@/services/firestore';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import { AuthProvider, useAuth } from '@/hooks/useAuth';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import type { Project } from '@/lib/data';
+import { Loader2 } from 'lucide-react';
 
-export default async function AdminPage() {
-    const skills = await getSkills();
-    const projects = await getProjects();
+function AdminDashboard() {
+    const { user, loading } = useAuth();
+    const router = useRouter();
+    const [skills, setSkills] = useState<string[]>([]);
+    const [projects, setProjects] = useState<Project[]>([]);
+    const [dataLoading, setDataLoading] = useState(true);
+
+    useEffect(() => {
+        if (!loading && !user) {
+            router.push('/login');
+        }
+    }, [user, loading, router]);
+
+    useEffect(() => {
+        if(user) {
+            Promise.all([getSkills(), getProjects()]).then(([skills, projects]) => {
+                setSkills(skills);
+                setProjects(projects);
+                setDataLoading(false);
+            });
+        }
+    }, [user]);
+
+    if (loading || !user || dataLoading) {
+        return (
+            <div className="flex flex-col min-h-screen items-center justify-center bg-background text-foreground">
+                <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                <p className="mt-4 text-muted-foreground">Loading Admin Dashboard...</p>
+            </div>
+        );
+    }
 
     return (
         <div className="flex flex-col min-h-screen bg-background text-foreground">
@@ -20,5 +55,14 @@ export default async function AdminPage() {
             </main>
             <Footer />
         </div>
+    );
+}
+
+
+export default function AdminPage() {
+    return (
+        <AuthProvider>
+            <AdminDashboard />
+        </AuthProvider>
     );
 }
