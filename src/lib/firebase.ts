@@ -2,7 +2,7 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApp, getApps } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
-import { initializeAuth, getAuth, indexedDBLocalPersistence } from "firebase/auth";
+import { getAuth } from "firebase/auth";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -20,15 +20,7 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const db = getFirestore(app);
-
-// Initialize Firebase Authentication with the authDomain.
-// This can help resolve issues with redirects and unauthorized domains.
-const auth = typeof window !== 'undefined' 
-  ? initializeAuth(app, {
-      persistence: indexedDBLocalPersistence,
-      popupRedirectResolver: undefined,
-    })
-  : getAuth(app);
+const auth = getAuth(app);
 
 
 export { app, db, auth };

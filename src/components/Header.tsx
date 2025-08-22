@@ -4,12 +4,9 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from './ThemeToggle';
-import { Code, UserCog, LogOut } from 'lucide-react';
+import { Code, UserCog } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { usePathname, useRouter } from 'next/navigation';
-import { AuthProvider, useAuth } from '@/hooks/useAuth';
-import { getAuth, signOut } from 'firebase/auth';
-import { Button } from './ui/button';
+import { usePathname } from 'next/navigation';
 
 const navLinks = [
   { href: '/#about', label: 'About' },
@@ -18,12 +15,9 @@ const navLinks = [
   { href: '/#contact', label: 'Contact' },
 ];
 
-function HeaderContent() {
+export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
-  const router = useRouter();
-  const { user } = useAuth();
-  const auth = getAuth();
   const isHomePage = pathname === '/';
 
   useEffect(() => {
@@ -33,11 +27,6 @@ function HeaderContent() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  const handleSignOut = async () => {
-    await signOut(auth);
-    router.push('/login');
-  };
 
   return (
     <header className={cn(
@@ -55,25 +44,12 @@ function HeaderContent() {
               {link.label}
             </Link>
           ))}
-          <Link href="/admin" className="text-lg font-medium text-muted-foreground transition-colors hover:text-primary dark:hover:text-primary-foreground">
+          <Link href="/admin" className="text-lg font-medium text-muted-foreground transition-colors hover:text-primary dark:hover:text-primary-foreground" aria-label="Admin Page">
             <UserCog />
           </Link>
-          {user && (
-            <Button onClick={handleSignOut} variant="ghost" size="icon" aria-label="Sign Out">
-              <LogOut className="h-5 w-5" />
-            </Button>
-          )}
         </nav>
         <ThemeToggle />
       </div>
     </header>
   );
-}
-
-export function Header() {
-  return (
-    <AuthProvider>
-      <HeaderContent />
-    </AuthProvider>
-  )
 }

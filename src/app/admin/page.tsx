@@ -5,36 +5,30 @@ import { ProjectsManager } from '@/components/admin/ProjectsManager';
 import { getSkills, getProjects } from '@/services/firestore';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { AuthProvider, useAuth } from '@/hooks/useAuth';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { Project } from '@/lib/data';
 import { Loader2 } from 'lucide-react';
 
-function AdminDashboard() {
-    const { user, loading } = useAuth();
-    const router = useRouter();
+export default function AdminPage() {
     const [skills, setSkills] = useState<string[]>([]);
     const [projects, setProjects] = useState<Project[]>([]);
     const [dataLoading, setDataLoading] = useState(true);
 
     useEffect(() => {
-        if (!loading && !user) {
-            router.push('/login');
-        }
-    }, [user, loading, router]);
+        Promise.all([getSkills(), getProjects()]).then(([skills, projects]) => {
+            setSkills(skills);
+            setProjects(projects);
+            setDataLoading(false);
+        }).catch(error => {
+            console.error("Failed to load data for admin page:", error);
+            // Even if data loading fails, we should stop the loading indicator
+            // so the user doesn't see a perpetual spinner.
+            // The individual manager components can handle displaying an empty state.
+            setDataLoading(false);
+        });
+    }, []);
 
-    useEffect(() => {
-        if(user) {
-            Promise.all([getSkills(), getProjects()]).then(([skills, projects]) => {
-                setSkills(skills);
-                setProjects(projects);
-                setDataLoading(false);
-            });
-        }
-    }, [user]);
-
-    if (loading || !user || dataLoading) {
+    if (dataLoading) {
         return (
             <div className="flex flex-col min-h-screen items-center justify-center bg-background text-foreground">
                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -55,14 +49,5 @@ function AdminDashboard() {
             </main>
             <Footer />
         </div>
-    );
-}
-
-
-export default function AdminPage() {
-    return (
-        <AuthProvider>
-            <AdminDashboard />
-        </AuthProvider>
     );
 }
