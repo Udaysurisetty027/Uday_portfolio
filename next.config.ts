@@ -18,6 +18,25 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // This is needed to support the firestore library
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+        config.resolve.fallback = {
+            ...config.resolve.fallback,
+            "stream": false,
+            "crypto": false,
+            "os": false,
+            "zlib": false,
+            "http": false,
+            "https": false,
+            "net": false,
+            "tls": false,
+            "fs": false,
+        };
+    }
+    config.externals.push('pino-pretty', 'lokijs', 'encoding');
+    return config
+  }
 };
 
 export default nextConfig;

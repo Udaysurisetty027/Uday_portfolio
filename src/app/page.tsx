@@ -4,12 +4,13 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Github, ExternalLink, Code, FlaskConical, Download } from 'lucide-react';
-import { projects, skills } from '@/lib/data';
+import { Github, ExternalLink, Download } from 'lucide-react';
+import { getProjects, getSkills, Project } from '@/lib/data';
 import { ContactForm } from '@/components/ContactForm';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { AnimatedBackground } from '@/components/AnimatedBackground';
+import { useEffect, useState } from 'react';
 
 const Section: FC<{ id: string; title: string; children: React.ReactNode, className?: string }> = ({ id, title, children, className = '' }) => (
   <section id={id} className={`py-16 md:py-24 ${className}`}>
@@ -72,63 +73,79 @@ const AboutSection = () => (
   </Section>
 );
 
-const SkillsSection = () => (
-  <Section id="skills" title="My Skills" className="bg-secondary/50 dark:bg-card">
-    <div className="flex flex-wrap justify-center gap-4">
-      {skills.map((skill) => (
-        <Badge
-          key={skill}
-          variant="default"
-          className="px-6 py-3 text-lg cursor-pointer transition-all duration-300 hover:scale-110 hover:shadow-lg bg-accent text-accent-foreground hover:bg-accent/90"
-        >
-          {skill}
-        </Badge>
-      ))}
-    </div>
-  </Section>
-);
+const SkillsSection = () => {
+    const [skills, setSkills] = useState<string[]>([]);
 
-const ProjectsSection = () => (
-  <Section id="projects" title="Projects">
-    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-      {projects.map((project, index) => (
-        <Card key={index} className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
-          <CardHeader>
-            <Image
-              src={project.image}
-              alt={project.title}
-              width={600}
-              height={400}
-              className="w-full h-auto rounded-t-lg"
-              data-ai-hint={project.aiHint}
-            />
-            <CardTitle className="mt-4">{project.title}</CardTitle>
-            <CardDescription>{project.description}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex-grow">
-            <div className="flex flex-wrap gap-2">
-              {project.technologies.map((tech) => (
-                <Badge key={tech} variant="secondary">{tech}</Badge>
-              ))}
+    useEffect(() => {
+        getSkills().then(setSkills);
+    }, []);
+
+    return (
+        <Section id="skills" title="My Skills" className="bg-secondary/50 dark:bg-card">
+            <div className="flex flex-wrap justify-center gap-4">
+                {skills.map((skill) => (
+                    <Badge
+                        key={skill}
+                        variant="default"
+                        className="px-6 py-3 text-lg cursor-pointer transition-all duration-300 hover:scale-110 hover:shadow-lg bg-accent text-accent-foreground hover:bg-accent/90"
+                    >
+                        {skill}
+                    </Badge>
+                ))}
             </div>
-          </CardContent>
-          <CardFooter className="flex justify-between">
-            <Button asChild variant="outline">
-              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="mr-2 h-4 w-4" /> Live Demo
-              </a>
-            </Button>
-            <Button asChild variant="ghost">
-              <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
-                <Github className="mr-2 h-4 w-4" /> GitHub
-              </a>
-            </Button>
-          </CardFooter>
-        </Card>
-      ))}
-    </div>
-  </Section>
-);
+        </Section>
+    );
+};
+
+const ProjectsSection = () => {
+    const [projects, setProjects] = useState<Project[]>([]);
+
+    useEffect(() => {
+        getProjects().then(setProjects);
+    }, []);
+
+    return (
+        <Section id="projects" title="Projects">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {projects.map((project) => (
+                    <Card key={project.id} className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+                        <CardHeader>
+                            <Image
+                                src={project.image}
+                                alt={project.title}
+                                width={600}
+                                height={400}
+                                className="w-full h-auto rounded-t-lg"
+                                data-ai-hint={project.aiHint}
+                            />
+                            <CardTitle className="mt-4">{project.title}</CardTitle>
+                            <CardDescription>{project.description}</CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex-grow">
+                            <div className="flex flex-wrap gap-2">
+                                {project.technologies.map((tech) => (
+                                    <Badge key={tech} variant="secondary">{tech}</Badge>
+                                ))}
+                            </div>
+                        </CardContent>
+                        <CardFooter className="flex justify-between">
+                            <Button asChild variant="outline">
+                                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                                    <ExternalLink className="mr-2 h-4 w-4" /> Live Demo
+                                </a>
+                            </Button>
+                            <Button asChild variant="ghost">
+                                <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
+                                    <Github className="mr-2 h-4 w-4" /> GitHub
+                                </a>
+                            </Button>
+                        </CardFooter>
+                    </Card>
+                ))}
+            </div>
+        </Section>
+    );
+};
 
 const ContactSection = () => (
   <Section id="contact" title="Get In Touch" className="bg-secondary/50 dark:bg-card">
