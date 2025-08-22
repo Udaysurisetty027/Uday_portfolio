@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Github, ExternalLink, Code, FlaskConical } from 'lucide-react';
+import { Github, ExternalLink, Code, FlaskConical, Download } from 'lucide-react';
 import { projects, skills } from '@/lib/data';
 import { ContactForm } from '@/components/ContactForm';
 import { Header } from '@/components/Header';
@@ -58,9 +58,15 @@ const AboutSection = () => (
         <p className="mb-4">
           Hello! I'm a passionate developer with a knack for building beautiful, functional, and user-centric web applications. With a foundation in modern web technologies, I love turning complex problems into elegant solutions.
         </p>
-        <p>
+        <p className="mb-8">
           My journey in tech is driven by a constant curiosity and a desire to learn. I'm currently diving deep into the world of Generative AI, exploring how it can be integrated into applications to create more intelligent and personalized experiences.
         </p>
+        <Button asChild size="lg" variant="outline" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground">
+          <a href="/resume.pdf" download>
+            <Download className="mr-2 h-5 w-5" />
+            Download Resume
+          </a>
+        </Button>
       </div>
     </div>
   </Section>
