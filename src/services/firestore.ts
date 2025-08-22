@@ -7,18 +7,23 @@ import { revalidatePath } from 'next/cache';
 
 // Skills
 export async function getSkills() {
-    const skillsCol = collection(db, 'skills');
-    const skillSnapshot = await getDocs(skillsCol);
-    const skillsList = skillSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    // To handle an empty database, let's provide some default skills.
-    if (skillsList.length === 0) {
-        const defaultSkills = ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Firebase', 'Genkit'];
-        for (const skill of defaultSkills) {
-            await addDoc(collection(db, 'skills'), { name: skill });
+    try {
+        const skillsCol = collection(db, 'skills');
+        const skillSnapshot = await getDocs(skillsCol);
+        const skillsList = skillSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        if (skillsList.length === 0) {
+            const defaultSkills = ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Firebase', 'Genkit'];
+            for (const skill of defaultSkills) {
+                await addDoc(collection(db, 'skills'), { name: skill });
+            }
+            return defaultSkills;
         }
-        return defaultSkills;
+        return skillsList.map(skill => skill.name);
+    } catch (error) {
+        console.error("Error getting skills:", error);
+        // Return default skills if there's an error (e.g., permissions)
+        return ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Firebase', 'Genkit'];
     }
-    return skillsList.map(skill => skill.name);
 }
 
 export async function addSkill(skillName: string) {
@@ -40,13 +45,48 @@ export async function deleteSkill(skillName: string) {
 
 // Projects
 export async function getProjects() {
-    const projectsCol = collection(db, 'projects');
-    const projectSnapshot = await getDocs(projectsCol);
-    const projectsList = projectSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    try {
+        const projectsCol = collection(db, 'projects');
+        const projectSnapshot = await getDocs(projectsCol);
+        let projectsList = projectSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 
-    // If there are no projects, let's add a default one.
-    if (projectsList.length === 0) {
-        const defaultProject = {
+        if (projectsList.length === 0) {
+            const defaultProject = {
+                title: 'AI-Powered Portfolio',
+                description: 'This very portfolio, built with Next.js and featuring a Genkit-powered contact form.',
+                technologies: ['Next.js', 'React', 'Genkit', 'Tailwind'],
+                liveUrl: '#',
+                githubUrl: '#',
+                image: 'https://placehold.co/600x400.png',
+                aiHint: 'code editor',
+            };
+            const newDocRef = await addDoc(collection(db, 'projects'), defaultProject);
+            projectsList = [{ id: newDocRef.id, ...defaultProject }];
+        }
+        
+        // The type assertion is needed here because firestore doesn't know the type of the documents
+        const typedProjects = projectsList as { id: string, title: string, description: string, technologies: string[], liveUrl: string, githubUrl: string, image: string, aiHint: string }[];
+        
+        // Validate and fix image URLs
+        return typedProjects.map(project => {
+            const validHost = 'placehold.co';
+            try {
+                const url = new URL(project.image);
+                if (url.hostname !== validHost) {
+                    project.image = 'https://placehold.co/600x400.png';
+                }
+            } catch (e) {
+                // Invalid URL format
+                project.image = 'https://placehold.co/600x400.png';
+            }
+            return project;
+        });
+
+    } catch (error) {
+        console.error("Error getting projects:", error);
+        // Return default project if there's an error
+        return [{
+            id: 'default-project',
             title: 'AI-Powered Portfolio',
             description: 'This very portfolio, built with Next.js and featuring a Genkit-powered contact form.',
             technologies: ['Next.js', 'React', 'Genkit', 'Tailwind'],
@@ -54,18 +94,13 @@ export async function getProjects() {
             githubUrl: '#',
             image: 'https://placehold.co/600x400.png',
             aiHint: 'code editor',
-        };
-        const newDocRef = await addDoc(collection(db, 'projects'), defaultProject);
-        return [{ id: newDocRef.id, ...defaultProject } as any];
+        }];
     }
-    
-    // The type assertion is needed here because firestore doesn't know the type of the documents
-    return projectsList as { id: string, title: string, description: string, technologies: string[], liveUrl: string, githubUrl: string, image: string, aiHint: string }[];
 }
 
 export async function addProject(project: any) {
     const newProject = { ...project };
-    if (!newProject.image) {
+    if (!newProject.image || !newProject.image.startsWith('https://placehold.co')) {
         newProject.image = 'https://placehold.co/600x400.png';
     }
     await addDoc(collection(db, 'projects'), newProject);
@@ -85,4 +120,3 @@ export async function deleteProject(id: string) {
     revalidatePath('/');
     revalidatePath('/admin');
 }
-
