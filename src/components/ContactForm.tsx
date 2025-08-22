@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { generateContactMessage } from "@/ai/flows/generate-contact-message";
 import { Wand2, Send, Loader2 } from "lucide-react";
+import { Card } from "@/components/ui/card";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
