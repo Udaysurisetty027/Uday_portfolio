@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
@@ -16,41 +17,37 @@ type ThemeProviderState = {
 const ThemeProviderContext = createContext<ThemeProviderState | undefined>(undefined);
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>("light");
+  // To prevent hydration mismatch, we'll start with `undefined` and then
+  // determine the theme on the client.
+  const [theme, setTheme] = useState<Theme | undefined>(undefined);
 
   useEffect(() => {
     const storedTheme = localStorage.getItem("theme") as Theme | null;
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     
-    let initialTheme: Theme;
     if (storedTheme) {
-      initialTheme = storedTheme;
+      setTheme(storedTheme);
     } else {
-      initialTheme = prefersDark ? "dark" : "light";
+      setTheme(prefersDark ? "dark" : "light");
     }
-    setTheme(initialTheme);
   }, []);
 
   useEffect(() => {
-    if (theme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
+    if (theme) {
+      document.documentElement.classList.toggle("dark", theme === "dark");
+      localStorage.setItem("theme", theme);
     }
-    localStorage.setItem("theme", theme);
   }, [theme]);
 
   const toggleTheme = () => {
     setTheme(prevTheme => (prevTheme === "light" ? "dark" : "light"));
   };
   
-  // Avoid rendering children until theme is determined
-  if (typeof window === 'undefined') {
-    return null;
-  }
-
+  // By passing the theme (even if undefined initially) and a toggle function,
+  // we allow consuming components to work, while avoiding the hydration error.
+  // The actual theme-based rendering is controlled by the `dark` class on the <html> element.
   return (
-    <ThemeProviderContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeProviderContext.Provider value={{ theme: theme || 'light', toggleTheme }}>
       {children}
     </ThemeProviderContext.Provider>
   );
