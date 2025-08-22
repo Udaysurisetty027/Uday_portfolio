@@ -1,3 +1,155 @@
+'use client';
+import type { FC } from 'react';
+import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Github, ExternalLink, Code, FlaskConical } from 'lucide-react';
+import { projects, skills } from '@/lib/data';
+import { ContactForm } from '@/components/ContactForm';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
+import { AnimatedBackground } from '@/components/AnimatedBackground';
+
+const Section: FC<{ id: string; title: string; children: React.ReactNode, className?: string }> = ({ id, title, children, className = '' }) => (
+  <section id={id} className={`py-16 md:py-24 ${className}`}>
+    <div className="container mx-auto">
+      <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 font-headline text-primary dark:text-primary-foreground">{title}</h2>
+      {children}
+    </div>
+  </section>
+);
+
+const HeroSection = () => (
+  <section id="home" className="relative min-h-[80vh] flex items-center justify-center text-center overflow-hidden">
+    <div className="z-10 p-4">
+      <h1 className="text-5xl md:text-7xl font-bold mb-4 font-headline bg-clip-text text-transparent bg-gradient-to-r from-primary via-accent to-primary dark:from-primary-foreground dark:via-accent dark:to-primary-foreground animate-gradient-x">
+        Alex Doe
+      </h1>
+      <p className="text-xl md:text-2xl mb-8 text-muted-foreground">
+        Full-Stack Developer & AI Enthusiast
+      </p>
+      <div className="space-x-4">
+        <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground">
+          <a href="#contact">Get in Touch</a>
+        </Button>
+        <Button asChild size="lg" variant="outline" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground">
+          <a href="#projects">View My Work</a>
+        </Button>
+      </div>
+    </div>
+  </section>
+);
+
+const AboutSection = () => (
+  <Section id="about" title="About Me">
+    <div className="flex flex-col md:flex-row items-center gap-12">
+      <div className="w-full md:w-1/3">
+        <Image
+          src="https://placehold.co/400x400.png"
+          alt="Alex Doe"
+          width={400}
+          height={400}
+          className="rounded-full shadow-lg mx-auto"
+          data-ai-hint="professional portrait"
+        />
+      </div>
+      <div className="w-full md:w-2/3 text-lg text-muted-foreground text-center md:text-left">
+        <p className="mb-4">
+          Hello! I'm a passionate developer with a knack for building beautiful, functional, and user-centric web applications. With a foundation in modern web technologies, I love turning complex problems into elegant solutions.
+        </p>
+        <p>
+          My journey in tech is driven by a constant curiosity and a desire to learn. I'm currently diving deep into the world of Generative AI, exploring how it can be integrated into applications to create more intelligent and personalized experiences.
+        </p>
+      </div>
+    </div>
+  </Section>
+);
+
+const SkillsSection = () => (
+  <Section id="skills" title="My Skills" className="bg-secondary/50 dark:bg-card">
+    <div className="flex flex-wrap justify-center gap-4">
+      {skills.map((skill) => (
+        <Badge
+          key={skill}
+          variant="default"
+          className="px-6 py-3 text-lg cursor-pointer transition-all duration-300 hover:scale-110 hover:shadow-lg bg-accent text-accent-foreground hover:bg-accent/90"
+        >
+          {skill}
+        </Badge>
+      ))}
+    </div>
+  </Section>
+);
+
+const ProjectsSection = () => (
+  <Section id="projects" title="Projects">
+    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {projects.map((project, index) => (
+        <Card key={index} className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+          <CardHeader>
+            <Image
+              src={project.image}
+              alt={project.title}
+              width={600}
+              height={400}
+              className="w-full h-auto rounded-t-lg"
+              data-ai-hint={project.aiHint}
+            />
+            <CardTitle className="mt-4">{project.title}</CardTitle>
+            <CardDescription>{project.description}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex-grow">
+            <div className="flex flex-wrap gap-2">
+              {project.technologies.map((tech) => (
+                <Badge key={tech} variant="secondary">{tech}</Badge>
+              ))}
+            </div>
+          </CardContent>
+          <CardFooter className="flex justify-between">
+            <Button asChild variant="outline">
+              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                <ExternalLink className="mr-2 h-4 w-4" /> Live Demo
+              </a>
+            </Button>
+            <Button asChild variant="ghost">
+              <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
+                <Github className="mr-2 h-4 w-4" /> GitHub
+              </a>
+            </Button>
+          </CardFooter>
+        </Card>
+      ))}
+    </div>
+  </Section>
+);
+
+const ContactSection = () => (
+  <Section id="contact" title="Get In Touch" className="bg-secondary/50 dark:bg-card">
+    <div className="max-w-3xl mx-auto">
+      <p className="text-center text-muted-foreground mb-8">
+        Have a project, a job opportunity, or just want to say hi? Fill out the form below or use the AI to help you draft a message!
+      </p>
+      <ContactForm />
+    </div>
+  </Section>
+);
+
 export default function Home() {
-  return <></>;
+  return (
+    <div className="flex flex-col min-h-screen bg-background text-foreground selection:bg-accent selection:text-accent-foreground">
+      <AnimatedBackground />
+      <div className="relative z-10">
+        <Header />
+        <main className="flex-1">
+          <HeroSection />
+          <AboutSection />
+          <SkillsSection />
+          <ProjectsSection />
+          <ContactSection />
+        </main>
+        <Footer />
+      </div>
+    </div>
+  );
 }
