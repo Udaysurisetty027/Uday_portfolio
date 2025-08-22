@@ -5,24 +5,38 @@ import { db } from '@/lib/firebase';
 import { collection, getDocs, addDoc, doc, updateDoc, deleteDoc, setDoc } from 'firebase/firestore';
 import { revalidatePath } from 'next/cache';
 
+const defaultSkills = ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Firebase', 'Genkit'];
+const defaultProjects = [{
+    id: 'default-project',
+    title: 'AI-Powered Portfolio',
+    description: 'This very portfolio, built with Next.js and featuring a Genkit-powered contact form.',
+    technologies: ['Next.js', 'React', 'Genkit', 'Tailwind'],
+    liveUrl: '#',
+    githubUrl: '#',
+    image: 'https://placehold.co/600x400.png',
+    aiHint: 'code editor',
+}];
+
+
 // Skills
 export async function getSkills() {
     try {
         const skillsCol = collection(db, 'skills');
         const skillSnapshot = await getDocs(skillsCol);
         const skillsList = skillSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
         if (skillsList.length === 0) {
-            const defaultSkills = ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Firebase', 'Genkit'];
+            // No skills in DB, check if we can add some
             for (const skill of defaultSkills) {
                 await addDoc(collection(db, 'skills'), { name: skill });
             }
             return defaultSkills;
         }
+        // @ts-ignore
         return skillsList.map(skill => skill.name);
     } catch (error) {
-        console.error("Error getting skills:", error);
-        // Return default skills if there's an error (e.g., permissions)
-        return ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Firebase', 'Genkit'];
+        console.error("Error getting skills, returning default data:", error);
+        return defaultSkills;
     }
 }
 
@@ -35,6 +49,7 @@ export async function addSkill(skillName: string) {
 export async function deleteSkill(skillName: string) {
     const skillsCol = collection(db, 'skills');
     const skillSnapshot = await getDocs(skillsCol);
+    // @ts-ignore
     const skillDoc = skillSnapshot.docs.find(doc => doc.data().name === skillName);
     if (skillDoc) {
         await deleteDoc(doc(db, 'skills', skillDoc.id));
@@ -51,7 +66,7 @@ export async function getProjects() {
         let projectsList = projectSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 
         if (projectsList.length === 0) {
-            const defaultProject = {
+            const defaultProjectData = {
                 title: 'AI-Powered Portfolio',
                 description: 'This very portfolio, built with Next.js and featuring a Genkit-powered contact form.',
                 technologies: ['Next.js', 'React', 'Genkit', 'Tailwind'],
@@ -60,41 +75,27 @@ export async function getProjects() {
                 image: 'https://placehold.co/600x400.png',
                 aiHint: 'code editor',
             };
-            const newDocRef = await addDoc(collection(db, 'projects'), defaultProject);
-            projectsList = [{ id: newDocRef.id, ...defaultProject }];
+            const newDocRef = await addDoc(collection(db, 'projects'), defaultProjectData);
+            projectsList = [{ id: newDocRef.id, ...defaultProjectData }];
         }
         
-        // The type assertion is needed here because firestore doesn't know the type of the documents
         const typedProjects = projectsList as { id: string, title: string, description: string, technologies: string[], liveUrl: string, githubUrl: string, image: string, aiHint: string }[];
         
-        // Validate and fix image URLs
         return typedProjects.map(project => {
-            const validHost = 'placehold.co';
             try {
                 const url = new URL(project.image);
-                if (url.hostname !== validHost) {
+                if (url.hostname !== 'placehold.co') {
                     project.image = 'https://placehold.co/600x400.png';
                 }
             } catch (e) {
-                // Invalid URL format
                 project.image = 'https://placehold.co/600x400.png';
             }
             return project;
         });
 
     } catch (error) {
-        console.error("Error getting projects:", error);
-        // Return default project if there's an error
-        return [{
-            id: 'default-project',
-            title: 'AI-Powered Portfolio',
-            description: 'This very portfolio, built with Next.js and featuring a Genkit-powered contact form.',
-            technologies: ['Next.js', 'React', 'Genkit', 'Tailwind'],
-            liveUrl: '#',
-            githubUrl: '#',
-            image: 'https://placehold.co/600x400.png',
-            aiHint: 'code editor',
-        }];
+        console.error("Error getting projects, returning default data:", error);
+        return defaultProjects;
     }
 }
 
