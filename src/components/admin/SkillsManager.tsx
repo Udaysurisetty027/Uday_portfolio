@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { X, Plus, Loader2 } from 'lucide-react';
-import { addSkill, deleteSkill } from '@/services/firestore';
+import { addSkill, deleteSkill, getSkills } from '@/services/firestore';
 import { useToast } from '@/hooks/use-toast';
 
 export function SkillsManager({ initialSkills }: { initialSkills: string[] }) {
@@ -20,7 +20,8 @@ export function SkillsManager({ initialSkills }: { initialSkills: string[] }) {
             setIsLoading(true);
             try {
                 await addSkill(newSkill);
-                setSkills([...skills, newSkill]);
+                const newSkills = await getSkills();
+                setSkills(newSkills);
                 setNewSkill('');
                 toast({ title: "Skill added successfully" });
             } catch (e) {
@@ -34,7 +35,8 @@ export function SkillsManager({ initialSkills }: { initialSkills: string[] }) {
         setIsLoading(true);
         try {
             await deleteSkill(skillToDelete);
-            setSkills(skills.filter(skill => skill !== skillToDelete));
+            const newSkills = await getSkills();
+            setSkills(newSkills);
             toast({ title: "Skill deleted successfully" });
         } catch(e) {
             toast({ title: "Error deleting skill", variant: "destructive" });
@@ -55,7 +57,7 @@ export function SkillsManager({ initialSkills }: { initialSkills: string[] }) {
                         placeholder="Add new skill"
                         onKeyDown={(e) => e.key === 'Enter' && handleAddSkill()}
                     />
-                    <Button onClick={handleAddSkill} disabled={isLoading}>
+                    <Button onClick={handleAddSkill} disabled={isLoading || !newSkill}>
                         {isLoading ? <Loader2 className="animate-spin" /> : <Plus />}
                     </Button>
                 </div>

@@ -16,7 +16,7 @@ import {
     FormLabel,
     FormMessage
 } from '@/components/ui/form';
-import { addProject, updateProject, deleteProject } from '@/services/firestore';
+import { addProject, updateProject, deleteProject, getProjects } from '@/services/firestore';
 import type { Project } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Trash2, Edit, Plus } from 'lucide-react';
@@ -106,7 +106,7 @@ function ProjectForm({ project, onSave, onFinished }: { project?: Project, onSav
 
 export function ProjectsManager({ initialProjects }: { initialProjects: Project[] }) {
     const [projects, setProjects] = useState<Project[]>(initialProjects);
-    const [isFormOpen, setFormOpen] = useState(false);
+    const [isFormOpen, setIsFormOpen] = useState(false);
     const { toast } = useToast();
 
     const handleAddProject = async (data: any) => {

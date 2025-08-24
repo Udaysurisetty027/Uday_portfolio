@@ -2,20 +2,13 @@
 'use server';
 
 import { db } from '@/lib/firebase';
-import { collection, getDocs, addDoc } from 'firebase/firestore';
+import { collection, getDocs, addDoc, doc, updateDoc, deleteDoc, query, where } from 'firebase/firestore';
+import type { Project, Certification } from '@/lib/data';
 
-// To add, edit, or remove skills, just modify the array below.
+// These arrays act as default/fallback data if Firestore is empty.
 const defaultSkills = ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Firebase', 'Genkit', 'Node.js', 'Google Cloud'];
 
-/*
- To add, edit, or remove projects, just modify the array below.
- You can duplicate an existing project object to create a new one.
- Make sure each project has a unique 'id'.
- For the 'image' URL, you can use a service like https://placehold.co or your own image URLs.
- The 'aiHint' is used for generating images in the future, so give it a couple of keywords.
-*/
-const defaultProjects = [{
-    id: 'default-project-1',
+const defaultProjects: Omit<Project, 'id'>[] = [{
     title: 'AI-Powered Portfolio',
     description: 'This very portfolio, built with Next.js and featuring a Genkit-powered contact form.',
     technologies: ['Next.js', 'React', 'Genkit', 'Tailwind'],
@@ -24,7 +17,6 @@ const defaultProjects = [{
     image: 'https://placehold.co/600x400.png',
     aiHint: 'code editor',
 }, {
-    id: 'default-project-2',
     title: 'E-commerce Platform',
     description: 'A full-featured online store with a shopping cart, product catalog, and secure checkout.',
     technologies: ['React', 'Firebase', 'Stripe', 'Node.js'],
@@ -33,7 +25,6 @@ const defaultProjects = [{
     image: 'https://placehold.co/600x400.png',
     aiHint: 'online shopping',
 }, {
-    id: 'default-project-3',
     title: 'Data Visualization Dashboard',
     description: 'An interactive dashboard for visualizing complex datasets using charts and graphs.',
     technologies: ['D3.js', 'React', 'Python', 'Flask'],
@@ -43,56 +34,132 @@ const defaultProjects = [{
     aiHint: 'charts graphs',
 }];
 
-/*
-  To add, edit, or remove certifications, just modify the array below.
-*/
-const defaultCertifications = [
+const defaultCertifications: Omit<Certification, 'id'>[] = [
     {
-        id: 'cert-1',
         title: 'Google Cloud Certified',
         issuer: 'Google',
         date: '2023-10-26',
         url: '#',
     },
     {
-        id: 'cert-2',
         title: 'GenAI for Developers',
         issuer: 'Google Cloud',
         date: '2024-01-15',
         url: '#',
     },
-    {
-        id: 'cert-3',
-        title: 'React Nanodegree',
-        issuer: 'Udacity',
-        date: '2022-05-20',
-        url: '#',
-    },
-    {
-        id: 'cert-4',
-        title: 'Certified JavaScript Developer',
-        issuer: 'FreeCodeCamp',
-        date: '2022-01-10',
-        url: '#',
-    }
 ];
 
+// --- Seeding Functions (for initializing the database) ---
+async function seedCollection(collectionName: string, defaults: any[]) {
+    console.log(`Seeding ${collectionName}...`);
+    const collectionRef = collection(db, collectionName);
+    for (const item of defaults) {
+        // In skills, the doc *is* the data, with 'name' field
+        const docData = collectionName === 'skills' ? { name: item } : item;
+        await addDoc(collectionRef, docData);
+    }
+}
 
-// Skills
+
+// --- Skills ---
 export async function getSkills(): Promise<string[]> {
-    // Return the default skills directly. Editing this array is now the only way to manage skills.
-    return defaultSkills;
+    try {
+        const skillsCol = collection(db, 'skills');
+        const skillSnapshot = await getDocs(skillsCol);
+        
+        if (skillSnapshot.empty) {
+            console.log('No skills in Firestore, seeding with default skills.');
+            await seedCollection('skills', defaultSkills);
+            return defaultSkills;
+        }
+
+        const skillsList = skillSnapshot.docs.map(doc => doc.data().name as string);
+        return skillsList;
+    } catch (error) {
+        console.error("Error getting skills, returning default data:", error);
+        return defaultSkills; // Return defaults on error
+    }
 }
 
-// Projects
-export async function getProjects(): Promise<any[]> {
-    // Return the default projects directly. Editing this array is now the only way to manage projects.
-    return defaultProjects;
+export async function addSkill(skillName: string): Promise<void> {
+    const skillsCol = collection(db, 'skills');
+    await addDoc(skillsCol, { name: skillName });
 }
 
-// Certifications
-export async function getCertifications(): Promise<any[]> {
-    return defaultCertifications;
+export async function deleteSkill(skillName: string): Promise<void> {
+    const skillsCol = collection(db, 'skills');
+    const q = query(skillsCol, where("name", "==", skillName));
+    const querySnapshot = await getDocs(q);
+    
+    querySnapshot.forEach(async (docSnapshot) => {
+        await deleteDoc(doc(db, 'skills', docSnapshot.id));
+    });
+}
+
+
+// --- Projects ---
+export async function getProjects(): Promise<Project[]> {
+     try {
+        const projectsCol = collection(db, 'projects');
+        const projectSnapshot = await getDocs(projectsCol);
+
+        if (projectSnapshot.empty) {
+            console.log('No projects in Firestore, seeding with default projects.');
+            await seedCollection('projects', defaultProjects);
+            // Return projects with temporary IDs
+            return defaultProjects.map((p, i) => ({ ...p, id: `default-${i}` }));
+        }
+
+        return projectSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
+    } catch (error) {
+        console.error("Error getting projects, returning default data:", error);
+        return defaultProjects.map((p, i) => ({ ...p, id: `default-${i}` }));
+    }
+}
+
+export async function addProject(project: Omit<Project, 'id'>): Promise<void> {
+    await addDoc(collection(db, 'projects'), project);
+}
+
+export async function updateProject(id: string, project: Partial<Project>): Promise<void> {
+    const projectRef = doc(db, 'projects', id);
+    await updateDoc(projectRef, project);
+}
+
+export async function deleteProject(id: string): Promise<void> {
+    await deleteDoc(doc(db, 'projects', id));
+}
+
+// --- Certifications ---
+export async function getCertifications(): Promise<Certification[]> {
+    try {
+        const certsCol = collection(db, 'certifications');
+        const certsSnapshot = await getDocs(certsCol);
+
+        if (certsSnapshot.empty) {
+            console.log('No certifications in Firestore, seeding with default certifications.');
+            await seedCollection('certifications', defaultCertifications);
+            return defaultCertifications.map((c, i) => ({ ...c, id: `default-${i}` }));
+        }
+
+        return certsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Certification));
+    } catch (error) {
+        console.error("Error getting certifications, returning default data:", error);
+        return defaultCertifications.map((c, i) => ({ ...c, id: `default-${i}` }));
+    }
+}
+
+export async function addCertification(certification: Omit<Certification, 'id'>): Promise<void> {
+    await addDoc(collection(db, 'certifications'), certification);
+}
+
+export async function updateCertification(id: string, certification: Partial<Certification>): Promise<void> {
+    const certRef = doc(db, 'certifications', id);
+    await updateDoc(certRef, certification);
+}
+
+export async function deleteCertification(id: string): Promise<void> {
+    await deleteDoc(doc(db, 'certifications', id));
 }
 
 // Messages
