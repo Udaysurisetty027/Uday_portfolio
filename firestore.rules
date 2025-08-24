@@ -1,27 +1,32 @@
-// WARNING: These are development-only rules for testing purposes.
-// They allow anyone to read and write to your database.
-// Before deploying to production, you MUST revert to the secure rules
-// that require authentication for write operations.
-//
-// Secure rules example:
-// rules_version = '2';
-// service cloud.firestore {
-//   match /databases/{database}/documents {
-//     // Allow public read access to content
-//     match /(skills|projects|certifications)/{docId} {
-//       allow read: if true;
-//       allow write: if request.auth != null; // Only authenticated users can write
-//     }
-//
-//     // Allow anyone to submit a contact message
-//     match /messages/{messageId} {
-//       allow create: if true;
-//       allow read, update, delete: if request.auth != null; // Only admin can manage
-//     }
-//   }
-// }
 
 rules_version = '2';
+
+// SECURE RULES FOR PRODUCTION
+// Use these rules when you deploy your application.
+// They require users to be authenticated to change data.
+/*
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Skills, Projects, Certifications: Public can read, only admin can write
+    match /(skills|projects|certifications)/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    // Messages: Anyone can create (submit contact form)
+    match /messages/{messageId} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null; // Admin can manage messages
+    }
+  }
+}
+*/
+
+// PERMISSIVE RULES FOR DEVELOPMENT & TESTING
+// These rules allow anyone to read and write to the database.
+// This is useful for running tests and for initial development.
+// WARNING: DO NOT use these rules in a production environment.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /{document=**} {

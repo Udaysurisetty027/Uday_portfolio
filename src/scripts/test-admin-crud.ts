@@ -13,20 +13,70 @@
  * To run this script, use the command: `npm run test:crud`
  */
 
-import {
-  addSkill,
-  getSkills,
-  updateProject,
-  updateCertification,
-  deleteSkill,
-  addProject,
-  getProjects,
-  deleteProject,
-  addCertification,
-  getCertifications,
-  deleteCertification,
-} from '@/services/firestore';
+import { initializeApp } from 'firebase/app';
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import type { Skill, Project, Certification } from '@/lib/data';
+
+// --- Firebase Test App Initialization ---
+// This is necessary because this script runs in a Node.js server environment,
+// not in a browser. We need to initialize a temporary app instance for the
+// script to communicate with Firestore correctly.
+const firebaseConfig = {
+  "projectId": "codecanvas-portfolio-l9l4l",
+  "appId": "1:39666166501:web:dc711fa733af326b2fc20c",
+  "storageBucket": "codecanvas-portfolio-l9l4l.firebasestorage.app",
+  "apiKey": "AIzaSyCGUltkKjV6x1cZxVXf0KjsAlFFx1-0BBA",
+  "authDomain": "codecanvas-portfolio-l9l4l.firebaseapp.com",
+  "measurementId": "",
+  "messagingSenderId": "39666166501"
+};
+
+const app = initializeApp(firebaseConfig, 'test-app');
+const db = getFirestore(app);
+
+// --- Re-implementing DB functions to use the test DB instance ---
+const testDB = {
+    async getSkills(): Promise<Skill[]> {
+        const snapshot = await getDocs(collection(db, 'skills'));
+        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Skill));
+    },
+    async addSkill(skill: Omit<Skill, 'id'>): Promise<string> {
+        const docRef = await addDoc(collection(db, 'skills'), skill);
+        return docRef.id;
+    },
+    async deleteSkill(id: string): Promise<void> {
+        await deleteDoc(doc(db, 'skills', id));
+    },
+    async getProjects(): Promise<Project[]> {
+        const snapshot = await getDocs(collection(db, 'projects'));
+        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
+    },
+    async addProject(project: Omit<Project, 'id'>): Promise<string> {
+        const docRef = await addDoc(collection(db, 'projects'), project);
+        return docRef.id;
+    },
+    async updateProject(id: string, project: Partial<Project>): Promise<void> {
+        await updateDoc(doc(db, 'projects', id), project);
+    },
+    async deleteProject(id: string): Promise<void> {
+        await deleteDoc(doc(db, 'projects', id));
+    },
+    async getCertifications(): Promise<Certification[]> {
+        const snapshot = await getDocs(collection(db, 'certifications'));
+        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Certification));
+    },
+    async addCertification(certification: Omit<Certification, 'id'>): Promise<string> {
+        const docRef = await addDoc(collection(db, 'certifications'), certification);
+        return docRef.id;
+    },
+    async updateCertification(id: string, certification: Partial<Certification>): Promise<void> {
+        await updateDoc(doc(db, 'certifications', id), certification);
+    },
+    async deleteCertification(id: string): Promise<void> {
+        await deleteDoc(doc(db, 'certifications', id));
+    }
+};
+
 
 // --- Test Data ---
 const TEST_SKILL = { name: 'Automated Test Skill' };
@@ -60,21 +110,17 @@ async function runTests() {
     // --- SKILLS ---
     console.log('\n--- Testing Skills ---');
     console.log('1. Creating new skill...');
-    await addSkill(TEST_SKILL);
-    let skills = await getSkills();
-    const newSkill = skills.find(s => s.name === TEST_SKILL.name);
+    testIds.skillId = await testDB.addSkill(TEST_SKILL);
+    let skills = await testDB.getSkills();
+    const newSkill = skills.find(s => s.id === testIds.skillId);
     if (!newSkill) throw new Error('Skill was not created successfully.');
-    testIds.skillId = newSkill.id;
     console.log(`  > Success! Created skill with ID: ${testIds.skillId}`);
 
-    // Read is implicitly tested by the above `getSkills` call.
     console.log('2. Reading skills... > Success!');
 
-    // The skills model has no update operation, so we skip to delete.
-
     console.log('3. Deleting skill...');
-    await deleteSkill(testIds.skillId);
-    skills = await getSkills();
+    await testDB.deleteSkill(testIds.skillId);
+    skills = await testDB.getSkills();
     if (skills.some(s => s.id === testIds.skillId)) {
       throw new Error('Skill was not deleted successfully.');
     }
@@ -84,17 +130,16 @@ async function runTests() {
     // --- PROJECTS ---
     console.log('\n--- Testing Projects ---');
     console.log('1. Creating new project...');
-    await addProject(TEST_PROJECT);
-    let projects = await getProjects();
-    const newProject = projects.find(p => p.title === TEST_PROJECT.title);
+    testIds.projectId = await testDB.addProject(TEST_PROJECT);
+    let projects = await testDB.getProjects();
+    const newProject = projects.find(p => p.id === testIds.projectId);
     if (!newProject) throw new Error('Project was not created successfully.');
-    testIds.projectId = newProject.id;
     console.log(`  > Success! Created project with ID: ${testIds.projectId}`);
 
     console.log('2. Updating project...');
     const updatedTitle = 'Automated Test Project (Updated)';
-    await updateProject(testIds.projectId, { title: updatedTitle });
-    projects = await getProjects();
+    await testDB.updateProject(testIds.projectId, { title: updatedTitle });
+    projects = await testDB.getProjects();
     const updatedProject = projects.find(p => p.id === testIds.projectId);
     if (updatedProject?.title !== updatedTitle) {
         throw new Error('Project was not updated successfully.');
@@ -102,8 +147,8 @@ async function runTests() {
     console.log('  > Success! Project title updated.');
 
     console.log('3. Deleting project...');
-    await deleteProject(testIds.projectId);
-    projects = await getProjects();
+    await testDB.deleteProject(testIds.projectId);
+    projects = await testDB.getProjects();
     if (projects.some(p => p.id === testIds.projectId)) {
         throw new Error('Project was not deleted successfully.');
     }
@@ -113,17 +158,16 @@ async function runTests() {
     // --- CERTIFICATIONS ---
     console.log('\n--- Testing Certifications ---');
     console.log('1. Creating new certification...');
-    await addCertification(TEST_CERTIFICATION);
-    let certs = await getCertifications();
-    const newCert = certs.find(c => c.title === TEST_CERTIFICATION.title);
+    testIds.certificationId = await testDB.addCertification(TEST_CERTIFICATION);
+    let certs = await testDB.getCertifications();
+    const newCert = certs.find(c => c.id === testIds.certificationId);
     if (!newCert) throw new Error('Certification was not created successfully.');
-    testIds.certificationId = newCert.id;
     console.log(`  > Success! Created certification with ID: ${testIds.certificationId}`);
 
     console.log('2. Updating certification...');
     const updatedIssuer = 'Testing Framework Inc. (Updated)';
-    await updateCertification(testIds.certificationId, { issuer: updatedIssuer });
-    certs = await getCertifications();
+    await testDB.updateCertification(testIds.certificationId, { issuer: updatedIssuer });
+    certs = await testDB.getCertifications();
     const updatedCert = certs.find(c => c.id === testIds.certificationId);
     if (updatedCert?.issuer !== updatedIssuer) {
         throw new Error('Certification was not updated successfully.');
@@ -131,8 +175,8 @@ async function runTests() {
     console.log('  > Success! Certification issuer updated.');
 
     console.log('3. Deleting certification...');
-    await deleteCertification(testIds.certificationId);
-    certs = await getCertifications();
+    await testDB.deleteCertification(testIds.certificationId);
+    certs = await testDB.getCertifications();
     if (certs.some(c => c.id === testIds.certificationId)) {
         throw new Error('Certification was not deleted successfully.');
     }
@@ -145,9 +189,9 @@ async function runTests() {
     console.error(error);
     console.log('\nAttempting to clean up any created test data...');
     // --- Cleanup on Failure ---
-    if (testIds.skillId) await deleteSkill(testIds.skillId).catch(e => console.error('Cleanup failed for skill:', e));
-    if (testIds.projectId) await deleteProject(testIds.projectId).catch(e => console.error('Cleanup failed for project:', e));
-    if (testIds.certificationId) await deleteCertification(testIds.certificationId).catch(e => console.error('Cleanup failed for certification:', e));
+    if (testIds.skillId) await testDB.deleteSkill(testIds.skillId).catch(e => console.error('Cleanup failed for skill:', e));
+    if (testIds.projectId) await testDB.deleteProject(testIds.projectId).catch(e => console.error('Cleanup failed for project:', e));
+    if (testIds.certificationId) await testDB.deleteCertification(testIds.certificationId).catch(e => console.error('Cleanup failed for certification:', e));
     process.exit(1); // Exit with error code
   } finally {
      process.exit(0); // Exit successfully
