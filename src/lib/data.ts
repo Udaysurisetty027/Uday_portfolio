@@ -23,6 +23,13 @@ export type Certification = {
     url: string;
 };
 
+export type Education = {
+    id: string;
+    institution: string;
+    degree: string;
+    period: string;
+};
+
 
 const skills: Skill[] = [
     { id: '1', name: 'Python' },
@@ -42,7 +49,7 @@ const projects: Project[] = [{
     technologies: ['Python', 'OpenCV', 'YOLOv8'],
     liveUrl: 'https://github.com/Udaysurisetty027/Players_face_recognition_system',
     githubUrl: 'https://github.com/Udaysurisetty027/Players_face_recognition_system',
-    image: '/FACE_IOT.png', // Example of using a local image from the 'public' folder
+    image: '/project-facial-recognition.png',
     aiHint: 'facial recognition',
 }, {
     id: '2',
@@ -97,6 +104,27 @@ const certifications: Certification[] = [
     }
 ];
 
+const education: Education[] = [
+    {
+        id: '1',
+        institution: 'GITAM University',
+        degree: 'Bachelor of Technology (B.Tech)',
+        period: '2021 - 2025',
+    },
+    {
+        id: '2',
+        institution: 'Sri Chaitanya Junior College',
+        degree: 'Intermediate (MPC)',
+        period: '2019 - 2021',
+    },
+    {
+        id: '3',
+        institution: 'Ravindra Bharathi School',
+        degree: '10th Class (SSC)',
+        period: '2018 - 2019',
+    }
+];
+
 export function getSkills(): Skill[] {
     return skills;
 }
@@ -107,4 +135,8 @@ export function getProjects(): Project[] {
 
 export function getCertifications(): Certification[] {
     return certifications;
+}
+
+export function getEducation(): Education[] {
+    return education;
 }

@@ -12,7 +12,6 @@ import { useToast } from "@/hooks/use-toast";
 import { Send, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useState } from "react";
-import { generateDraftReply } from "@/ai/flows/generate-draft-reply";
 
 
 const formSchema = z.object({
@@ -39,26 +38,22 @@ export function ContactForm() {
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
     try {
-        // Since we are not storing messages anymore, we can just show a success toast
-        // and optionally use the AI feature.
-
-        toast({
-            title: "Message Sent!",
-            description: "Thanks for reaching out! I'll get back to you soon.",
+        const response = await fetch("https://formspree.io/f/YOUR_UNIQUE_ID", {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(values)
         });
-        form.reset();
 
-        // AI Feature: Generate a draft reply
-        try {
-            const draft = await generateDraftReply({name: values.name, message: values.message});
+        if (response.ok) {
             toast({
-                title: "AI Suggestion: Draft Reply",
-                description: <p className="text-sm">{draft}</p>,
-                duration: 15000, // Show for longer
+                title: "Message Sent!",
+                description: "Thanks for reaching out! I'll get back to you soon.",
             });
-        } catch (aiError) {
-            console.warn("AI draft generation failed, but the message was sent.", aiError);
-            // Don't show an error to the user for this, it's a non-critical feature.
+            form.reset();
+        } else {
+            throw new Error("Form submission failed");
         }
 
     } catch (error) {

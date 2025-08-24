@@ -6,9 +6,9 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Github, ExternalLink, Download, Award } from 'lucide-react';
-import type { Project, Certification, Skill } from '@/lib/data';
-import { getProjects, getSkills, getCertifications } from '@/lib/data';
+import { Github, ExternalLink, Download, Award, GraduationCap, School } from 'lucide-react';
+import type { Project, Certification, Skill, Education } from '@/lib/data';
+import { getProjects, getSkills, getCertifications, getEducation } from '@/lib/data';
 import { ContactForm } from '@/components/ContactForm';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -85,9 +85,34 @@ const AboutSection = () => (
   </Section>
 );
 
+const EducationSection = ({ education }: { education: Education[] }) => (
+  <Section id="education" title="My Education" className="bg-secondary/50 dark:bg-card">
+    <div className="max-w-3xl mx-auto">
+      <div className="relative border-l-2 border-primary/20">
+        {education.map((edu, index) => (
+          <div key={edu.id} className="mb-10 ml-6">
+             <span className="absolute flex items-center justify-center w-8 h-8 bg-primary rounded-full -left-4 ring-8 ring-background dark:ring-card">
+                <GraduationCap className="w-5 h-5 text-primary-foreground" />
+             </span>
+             <Card className="interactive-glow">
+                <CardHeader>
+                  <CardTitle>{edu.institution}</CardTitle>
+                  <CardDescription className="!mt-1">{edu.degree}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">{edu.period}</p>
+                </CardContent>
+             </Card>
+          </div>
+        ))}
+      </div>
+    </div>
+  </Section>
+);
+
 const SkillsSection = ({ skills }: { skills: Skill[] }) => {
     return (
-        <Section id="skills" title="My Skills" className="bg-secondary/50 dark:bg-card">
+        <Section id="skills" title="My Skills">
             <div className="flex flex-wrap justify-center gap-4">
                 {skills.map((skill) => (
                     <Badge
@@ -105,7 +130,7 @@ const SkillsSection = ({ skills }: { skills: Skill[] }) => {
 
 const ProjectsSection = ({ projects }: { projects: Project[] }) => {
     return (
-        <Section id="projects" title="Projects">
+        <Section id="projects" title="Projects" className="bg-secondary/50 dark:bg-card">
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {projects.map((project) => (
                     <Card key={project.id} className="flex flex-col overflow-hidden shadow-lg transition-shadow duration-300 interactive-glow">
@@ -153,7 +178,7 @@ const CertificationsSection = ({ certifications }: { certifications: Certificati
   )
 
   return (
-    <Section id="certifications" title="Certifications" className="bg-secondary/50 dark:bg-card">
+    <Section id="certifications" title="Certifications">
       <Carousel
         plugins={[plugin.current]}
         opts={{
@@ -199,7 +224,7 @@ const CertificationsSection = ({ certifications }: { certifications: Certificati
 };
 
 const ContactSection = () => (
-  <Section id="contact" title="Get In Touch">
+  <Section id="contact" title="Get In Touch" className="bg-secondary/50 dark:bg-card">
     <div className="max-w-3xl mx-auto">
       <p className="text-center text-muted-foreground mb-8">
         Have a project, a job opportunity, or just want to say hi? Fill out the form below and the message will be sent directly to my inbox!
@@ -214,6 +239,7 @@ export default function Home() {
     const skills = getSkills();
     const projects = getProjects();
     const certifications = getCertifications();
+    const education = getEducation();
 
     return (
         <div className="flex flex-col min-h-screen bg-background text-foreground selection:bg-accent selection:text-accent-foreground">
@@ -223,6 +249,7 @@ export default function Home() {
                 <main className="flex-1">
                     <HeroSection />
                     <AboutSection />
+                    <EducationSection education={education}/>
                     <SkillsSection skills={skills} />
                     <ProjectsSection projects={projects} />
                     <CertificationsSection certifications={certifications} />
