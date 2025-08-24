@@ -46,57 +46,14 @@ const defaultProjects = [{
 
 // Skills
 export async function getSkills(): Promise<string[]> {
-    try {
-        const skillsCol = collection(db, 'skills');
-        const skillSnapshot = await getDocs(skillsCol);
-        // @ts-ignore
-        const skillsList = skillSnapshot.docs.map(doc => doc.data().name);
-
-        if (skillsList.length === 0) {
-            console.log('No skills in Firestore, returning default skills.');
-            return defaultSkills;
-        }
-        return skillsList;
-    } catch (error) {
-        console.error("Error getting skills, returning default data:", error);
-        return defaultSkills;
-    }
+    // Return the default skills directly. Editing this array is now the only way to manage skills.
+    return defaultSkills;
 }
 
 // Projects
 export async function getProjects(): Promise<any[]> {
-    try {
-        const projectsCol = collection(db, 'projects');
-        const projectSnapshot = await getDocs(projectsCol);
-        let projectsList = projectSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-
-        if (projectsList.length === 0) {
-           console.log('No projects in Firestore, returning default projects.');
-           return defaultProjects;
-        }
-        
-        const typedProjects = projectsList as { id: string, title: string, description: string, technologies: string[], liveUrl: string, githubUrl: string, image: string, aiHint: string }[];
-        
-        return typedProjects.map(project => {
-            try {
-                if (project.image) {
-                    const url = new URL(project.image);
-                    if (url.hostname !== 'placehold.co') {
-                        project.image = 'https://placehold.co/600x400.png';
-                    }
-                } else {
-                     project.image = 'https://placehold.co/600x400.png';
-                }
-            } catch (e) {
-                project.image = 'https://placehold.co/600x400.png';
-            }
-            return project;
-        });
-
-    } catch (error) {
-        console.error("Error getting projects, returning default data:", error);
-        return defaultProjects;
-    }
+    // Return the default projects directly. Editing this array is now the only way to manage projects.
+    return defaultProjects;
 }
 
 // Messages

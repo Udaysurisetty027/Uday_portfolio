@@ -1,16 +1,16 @@
-'use client';
 import type { FC } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Github, ExternalLink, Download } from 'lucide-react';
-import { getProjects, getSkills, Project } from '@/lib/data';
+import { getProjects, getSkills } from '@/lib/data';
+import type { Project } from '@/lib/data';
 import { ContactForm } from '@/components/ContactForm';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { AnimatedBackground } from '@/components/AnimatedBackground';
-import { useEffect, useState } from 'react';
+
 
 const Section: FC<{ id: string; title: string; children: React.ReactNode, className?: string }> = ({ id, title, children, className = '' }) => (
   <section id={id} className={`py-16 md:py-24 ${className}`}>
@@ -48,7 +48,7 @@ const AboutSection = () => (
       <div className="w-full md:w-1/3">
         <Image
           src="https://placehold.co/400x400.png"
-          alt="Alex Doe"
+          alt="Uday sai kiran Surisetty"
           width={400}
           height={400}
           className="rounded-full shadow-lg mx-auto"
@@ -146,14 +146,9 @@ const ContactSection = () => (
   </Section>
 );
 
-export default function Home() {
-  const [skills, setSkills] = useState<string[]>([]);
-  const [projects, setProjects] = useState<Project[]>([]);
-
-  useEffect(() => {
-    getSkills().then(setSkills);
-    getProjects().then(setProjects);
-  }, []);
+export default async function Home() {
+  const skills = await getSkills();
+  const projects = await getProjects();
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground selection:bg-accent selection:text-accent-foreground">
