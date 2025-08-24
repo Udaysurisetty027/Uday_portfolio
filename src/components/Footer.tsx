@@ -1,6 +1,6 @@
 
 import Link from 'next/link';
-import { Github, Linkedin, Twitter } from 'lucide-react';
+import { Github, Linkedin, Instagram, Youtube } from 'lucide-react';
 import { Button } from './ui/button';
 
 export function Footer() {
@@ -22,8 +22,13 @@ export function Footer() {
             </Link>
           </Button>
           <Button asChild variant="ghost" size="icon">
-            <Link href="https://twitter.com" target="_blank" aria-label="Twitter">
-              <Twitter className="h-5 w-5" />
+            <Link href="https://instagram.com" target="_blank" aria-label="Instagram">
+              <Instagram className="h-5 w-5" />
+            </Link>
+          </Button>
+          <Button asChild variant="ghost" size="icon">
+            <Link href="https://youtube.com" target="_blank" aria-label="YouTube">
+              <Youtube className="h-5 w-5" />
             </Link>
           </Button>
         </div>
