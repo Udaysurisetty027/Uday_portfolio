@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { generateContactMessage } from "@/ai/flows/generate-contact-message";
+import { saveContactMessage } from "@/services/firestore";
 import { Wand2, Send, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
@@ -78,17 +79,27 @@ export function ContactForm() {
   
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
-    console.log("Form Submitted:", values);
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-
-    toast({
-      title: "Message Sent!",
-      description: "Thanks for reaching out! I'll get back to you soon.",
-    });
-    form.reset();
-    setIsSubmitting(false);
+    try {
+      await saveContactMessage({
+        name: values.name,
+        email: values.email,
+        company: values.company,
+        message: values.draftMessage,
+      });
+      toast({
+        title: "Message Sent!",
+        description: "Thanks for reaching out! I'll get back to you soon.",
+      });
+      form.reset();
+    } catch (error) {
+       toast({
+        title: "Error Sending Message",
+        description: "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
