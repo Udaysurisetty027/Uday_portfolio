@@ -43,6 +43,40 @@ const defaultProjects = [{
     aiHint: 'charts graphs',
 }];
 
+/*
+  To add, edit, or remove certifications, just modify the array below.
+*/
+const defaultCertifications = [
+    {
+        id: 'cert-1',
+        title: 'Google Cloud Certified',
+        issuer: 'Google',
+        date: '2023-10-26',
+        url: '#',
+    },
+    {
+        id: 'cert-2',
+        title: 'GenAI for Developers',
+        issuer: 'Google Cloud',
+        date: '2024-01-15',
+        url: '#',
+    },
+    {
+        id: 'cert-3',
+        title: 'React Nanodegree',
+        issuer: 'Udacity',
+        date: '2022-05-20',
+        url: '#',
+    },
+    {
+        id: 'cert-4',
+        title: 'Certified JavaScript Developer',
+        issuer: 'FreeCodeCamp',
+        date: '2022-01-10',
+        url: '#',
+    }
+];
+
 
 // Skills
 export async function getSkills(): Promise<string[]> {
@@ -54,6 +88,11 @@ export async function getSkills(): Promise<string[]> {
 export async function getProjects(): Promise<any[]> {
     // Return the default projects directly. Editing this array is now the only way to manage projects.
     return defaultProjects;
+}
+
+// Certifications
+export async function getCertifications(): Promise<any[]> {
+    return defaultCertifications;
 }
 
 // Messages

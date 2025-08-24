@@ -3,13 +3,20 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Github, ExternalLink, Download } from 'lucide-react';
-import { getProjects, getSkills } from '@/lib/data';
-import type { Project } from '@/lib/data';
+import { Github, ExternalLink, Download, Award } from 'lucide-react';
+import { getProjects, getSkills, getCertifications } from '@/lib/data';
+import type { Project, Certification } from '@/lib/data';
 import { ContactForm } from '@/components/ContactForm';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { AnimatedBackground } from '@/components/AnimatedBackground';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel"
 
 
 const Section: FC<{ id: string; title: string; children: React.ReactNode, className?: string }> = ({ id, title, children, className = '' }) => (
@@ -135,8 +142,50 @@ const ProjectsSection = ({ projects }: { projects: Project[] }) => {
     );
 };
 
+const CertificationsSection = ({ certifications }: { certifications: Certification[] }) => (
+  <Section id="certifications" title="Certifications" className="bg-secondary/50 dark:bg-card">
+    <Carousel
+      opts={{
+        align: "start",
+        loop: true,
+      }}
+      className="w-full max-w-5xl mx-auto"
+    >
+      <CarouselContent>
+        {certifications.map((cert) => (
+          <CarouselItem key={cert.id} className="md:basis-1/2 lg:basis-1/3">
+            <div className="p-1">
+              <Card className="flex flex-col overflow-hidden shadow-lg transition-shadow duration-300 h-full aura-glow rounded-xl">
+                <CardHeader className="flex-row items-center gap-4">
+                  <div className="p-2 bg-accent/20 rounded-full">
+                    <Award className="h-8 w-8 text-accent" />
+                  </div>
+                  <CardTitle>{cert.title}</CardTitle>
+                </CardHeader>
+                <CardContent className="flex-grow text-muted-foreground">
+                  <p>Issued by: <span className="font-semibold text-foreground">{cert.issuer}</span></p>
+                  <p>Date: <span className="font-semibold text-foreground">{cert.date}</span></p>
+                </CardContent>
+                <CardFooter>
+                  <Button asChild variant="outline" className="w-full">
+                    <a href={cert.url} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink className="mr-2 h-4 w-4" /> View Credential
+                    </a>
+                  </Button>
+                </CardFooter>
+              </Card>
+            </div>
+          </CarouselItem>
+        ))}
+      </CarouselContent>
+      <CarouselPrevious />
+      <CarouselNext />
+    </Carousel>
+  </Section>
+);
+
 const ContactSection = () => (
-  <Section id="contact" title="Get In Touch" className="bg-secondary/50 dark:bg-card">
+  <Section id="contact" title="Get In Touch">
     <div className="max-w-3xl mx-auto">
       <p className="text-center text-muted-foreground mb-8">
         Have a project, a job opportunity, or just want to say hi? Fill out the form below and the message will be sent directly to my inbox!
@@ -149,6 +198,7 @@ const ContactSection = () => (
 export default async function Home() {
   const skills = await getSkills();
   const projects = await getProjects();
+  const certifications = await getCertifications();
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground selection:bg-accent selection:text-accent-foreground">
@@ -160,6 +210,7 @@ export default async function Home() {
           <AboutSection />
           <SkillsSection skills={skills} />
           <ProjectsSection projects={projects} />
+          <CertificationsSection certifications={certifications} />
           <ContactSection />
         </main>
         <Footer />
