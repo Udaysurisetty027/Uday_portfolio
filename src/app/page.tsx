@@ -43,10 +43,10 @@ const HeroSection = () => (
         Full-Stack Developer & AI Enthusiast
       </p>
       <div className="space-x-4">
-        <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground">
+        <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground interactive-glow">
           <a href="#contact">Get in Touch</a>
         </Button>
-        <Button asChild size="lg" variant="outline" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground">
+        <Button asChild size="lg" variant="outline" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground interactive-glow">
           <a href="#projects">View My Work</a>
         </Button>
       </div>
@@ -74,7 +74,7 @@ const AboutSection = () => (
         <p className="mb-8">
           My journey in tech is driven by a constant curiosity and a desire to learn. I'm currently diving deep into the world of Generative AI, exploring how it can be integrated into applications to create more intelligent and personalized experiences.
         </p>
-        <Button asChild size="lg" variant="outline" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground">
+        <Button asChild size="lg" variant="outline" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground interactive-glow">
           <a href="/resume.pdf" download>
             <Download className="mr-2 h-5 w-5" />
             Download Resume
@@ -93,7 +93,7 @@ const SkillsSection = ({ skills }: { skills: string[] }) => {
                     <Badge
                         key={skill}
                         variant="default"
-                        className="px-6 py-3 text-lg cursor-pointer transition-all duration-300 hover:scale-110 hover:shadow-lg bg-accent text-accent-foreground hover:bg-accent/90"
+                        className="px-6 py-3 text-lg cursor-pointer transition-all duration-300 bg-accent text-accent-foreground hover:bg-accent/90 interactive-glow"
                     >
                         {skill}
                     </Badge>
@@ -108,7 +108,7 @@ const ProjectsSection = ({ projects }: { projects: Project[] }) => {
         <Section id="projects" title="Projects">
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {projects.map((project) => (
-                    <Card key={project.id} className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+                    <Card key={project.id} className="flex flex-col overflow-hidden shadow-lg transition-shadow duration-300 interactive-glow">
                         <CardHeader>
                             <Image
                                 src={project.image}
@@ -168,7 +168,7 @@ const CertificationsSection = ({ certifications }: { certifications: Certificati
           {certifications.map((cert) => (
             <CarouselItem key={cert.id}>
               <div className="p-1">
-                <Card className="flex flex-col overflow-hidden shadow-lg transition-shadow duration-300 h-full aura-glow rounded-xl">
+                <Card className="flex flex-col overflow-hidden shadow-lg transition-shadow duration-300 h-full aura-glow rounded-xl interactive-glow">
                   <CardHeader className="flex-row items-center gap-4">
                     <div className="p-2 bg-accent/20 rounded-full">
                       <Award className="h-8 w-8 text-accent" />

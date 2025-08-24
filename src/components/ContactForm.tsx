@@ -78,7 +78,7 @@ export function ContactForm() {
   };
 
   return (
-    <Card className="p-6 md:p-8">
+    <Card className="p-6 md:p-8 interactive-glow">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid md:grid-cols-2 gap-6">
@@ -135,7 +135,7 @@ export function ContactForm() {
               </FormItem>
             )}
           />
-          <Button type="submit" disabled={isSubmitting} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
+          <Button type="submit" disabled={isSubmitting} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground interactive-glow">
             {isSubmitting ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (

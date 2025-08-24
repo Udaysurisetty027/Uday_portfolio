@@ -32,13 +32,13 @@
   }
 
   .dark {
-    --background: 0 0% 5.1%; /* #0D0D0D */
+    --background: 240 4% 3%; /* #0D0D0D */
     --foreground: 0 0% 100%; /* #FFFFFF */
     --card: 0 0% 10%; /* #1A1A1A for contrast */
     --card-foreground: 0 0% 100%;
     --popover: 0 0% 10%;
     --popover-foreground: 0 0% 100%;
-    --primary: 210 100% 56.1%; /* #1E90FF electric blue */
+    --primary: 195 100% 50%; /* #00BFFF -> electric blue-ish */
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 12%;
     --secondary-foreground: 0 0% 100%;
@@ -122,5 +122,23 @@
       transform: scale(1);
       opacity: 0.4;
     }
+  }
+
+  .interactive-glow {
+    position: relative;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+  }
+
+  .dark .interactive-glow:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 0 15px 2px #00f5ff, /* Inner glow */
+                0 0 25px 5px rgba(0, 245, 255, 0.4); /* Outer glow */
+    background-color: rgba(0, 245, 255, 0.05); /* Slight background tint */
+  }
+
+  /* For light mode, a more subtle effect */
+  .interactive-glow:hover {
+     transform: translateY(-2px);
+     box-shadow: 0 8px 20px rgba(0,0,0,0.1);
   }
 }
