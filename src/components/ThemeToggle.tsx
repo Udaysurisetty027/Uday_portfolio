@@ -1,13 +1,14 @@
 "use client";
 
 import { useTheme } from "@/components/theme-provider";
-import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 const StrawHatIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg 
       xmlns="http://www.w3.org/2000/svg" 
-      width="24" 
-      height="24" 
+      width="16" 
+      height="16" 
       viewBox="0 0 24 24" 
       fill="none" 
       stroke="currentColor" 
@@ -27,8 +28,8 @@ const StrawHatIcon = (props: React.SVGProps<SVGSVGElement>) => (
 const JollyRogerIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg 
       xmlns="http://www.w3.org/2000/svg" 
-      width="24" 
-      height="24" 
+      width="16" 
+      height="16" 
       viewBox="0 0 24 24" 
       fill="currentColor"
       {...props}
@@ -39,18 +40,18 @@ const JollyRogerIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 
 export function ThemeToggle() {
-  const { toggleTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={toggleTheme}
-      aria-label="Toggle theme"
-    >
-      <StrawHatIcon className="h-[1.4rem] w-[1.4rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-      <JollyRogerIcon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-      <span className="sr-only">Toggle theme</span>
-    </Button>
+    <div className="flex items-center space-x-2">
+      <JollyRogerIcon className="text-white" />
+      <Switch
+        id="theme-toggle"
+        checked={theme === 'light'}
+        onCheckedChange={toggleTheme}
+        aria-label="Toggle theme"
+      />
+      <StrawHatIcon />
+    </div>
   );
 }
