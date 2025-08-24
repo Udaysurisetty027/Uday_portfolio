@@ -12,9 +12,13 @@ export type Project = {
 };
 
 export async function getSkills(): Promise<string[]> {
+    // For now, we'll just return the default skills.
+    // In the future, you could fetch these from a database.
     return getSkillsFromDB();
 }
 
 export async function getProjects(): Promise<Project[]> {
+    // For now, we'll just return the default projects.
+    // In the future, you could fetch these from a database.
     return getProjectsFromDB();
 }

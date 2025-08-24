@@ -2,10 +2,9 @@
 'use server';
 
 import { db } from '@/lib/firebase';
-import { collection, getDocs, addDoc, doc, updateDoc, deleteDoc } from 'firebase/firestore';
-import { revalidatePath } from 'next/cache';
+import { collection, getDocs } from 'firebase/firestore';
 
-const defaultSkills = ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Firebase', 'Genkit'];
+const defaultSkills = ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Firebase', 'Genkit', 'Node.js', 'Google Cloud'];
 const defaultProjects = [{
     id: 'default-project-1',
     title: 'AI-Powered Portfolio',
@@ -15,11 +14,29 @@ const defaultProjects = [{
     githubUrl: '#',
     image: 'https://placehold.co/600x400.png',
     aiHint: 'code editor',
+}, {
+    id: 'default-project-2',
+    title: 'E-commerce Platform',
+    description: 'A full-featured online store with a shopping cart, product catalog, and secure checkout.',
+    technologies: ['React', 'Firebase', 'Stripe', 'Node.js'],
+    liveUrl: '#',
+    githubUrl: '#',
+    image: 'https://placehold.co/600x400.png',
+    aiHint: 'online shopping',
+}, {
+    id: 'default-project-3',
+    title: 'Data Visualization Dashboard',
+    description: 'An interactive dashboard for visualizing complex datasets using charts and graphs.',
+    technologies: ['D3.js', 'React', 'Python', 'Flask'],
+    liveUrl: '#',
+    githubUrl: '#',
+    image: 'https://placehold.co/600x400.png',
+    aiHint: 'charts graphs',
 }];
 
 
 // Skills
-export async function getSkills() {
+export async function getSkills(): Promise<string[]> {
     try {
         const skillsCol = collection(db, 'skills');
         const skillSnapshot = await getDocs(skillsCol);
@@ -27,30 +44,13 @@ export async function getSkills() {
         const skillsList = skillSnapshot.docs.map(doc => doc.data().name);
 
         if (skillsList.length === 0) {
+            console.log('No skills in Firestore, returning default skills.');
             return defaultSkills;
         }
         return skillsList;
     } catch (error) {
         console.error("Error getting skills, returning default data:", error);
         return defaultSkills;
-    }
-}
-
-export async function addSkill(skillName: string) {
-    await addDoc(collection(db, 'skills'), { name: skillName });
-    revalidatePath('/');
-    revalidatePath('/admin');
-}
-
-export async function deleteSkill(skillName: string) {
-    const skillsCol = collection(db, 'skills');
-    const skillSnapshot = await getDocs(skillsCol);
-    // @ts-ignore
-    const skillDoc = skillSnapshot.docs.find(doc => doc.data().name === skillName);
-    if (skillDoc) {
-        await deleteDoc(doc(db, 'skills', skillDoc.id));
-        revalidatePath('/');
-        revalidatePath('/admin');
     }
 }
 
@@ -62,6 +62,7 @@ export async function getProjects(): Promise<any[]> {
         let projectsList = projectSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 
         if (projectsList.length === 0) {
+           console.log('No projects in Firestore, returning default projects.');
            return defaultProjects;
         }
         
@@ -87,27 +88,4 @@ export async function getProjects(): Promise<any[]> {
         console.error("Error getting projects, returning default data:", error);
         return defaultProjects;
     }
-}
-
-export async function addProject(project: any) {
-    const newProject = { ...project };
-    if (!newProject.image || !newProject.image.startsWith('https://placehold.co')) {
-        newProject.image = 'https://placehold.co/600x400.png';
-    }
-    await addDoc(collection(db, 'projects'), newProject);
-    revalidatePath('/');
-    revalidatePath('/admin');
-}
-
-export async function updateProject(id: string, project: any) {
-    const projectRef = doc(db, 'projects', id);
-    await updateDoc(projectRef, project);
-    revalidatePath('/');
-    revalidatePath('/admin');
-}
-
-export async function deleteProject(id: string) {
-    await deleteDoc(doc(db, 'projects', id));
-    revalidatePath('/');
-    revalidatePath('/admin');
 }

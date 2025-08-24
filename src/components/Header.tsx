@@ -1,10 +1,10 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from './ThemeToggle';
-import { Code, UserCog } from 'lucide-react';
+import { Code } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
 
@@ -16,11 +16,11 @@ const navLinks = [
 ];
 
 export function Header() {
-  const [scrolled, setScrolled] = useState(false);
+  const [scrolled, setScrolled] = React.useState(false);
   const pathname = usePathname();
   const isHomePage = pathname === '/';
 
-  useEffect(() => {
+  React.useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 10);
     };
@@ -38,17 +38,16 @@ export function Header() {
           <Code className="h-6 w-6" />
           <span>CodeCanvas</span>
         </Link>
+        <div className='flex items-center gap-4'>
         <nav className="hidden md:flex gap-6 items-center">
           {navLinks.map(link => (
             <Link key={link.href} href={link.href} className="text-lg font-medium text-muted-foreground transition-colors hover:text-primary dark:hover:text-primary-foreground">
               {link.label}
             </Link>
           ))}
-          <Link href="/admin" className="text-lg font-medium text-muted-foreground transition-colors hover:text-primary dark:hover:text-primary-foreground" aria-label="Admin Page">
-            <UserCog />
-          </Link>
         </nav>
         <ThemeToggle />
+        </div>
       </div>
     </header>
   );
