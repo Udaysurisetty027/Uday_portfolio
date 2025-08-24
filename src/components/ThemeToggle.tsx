@@ -2,6 +2,7 @@
 
 import { useTheme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
+import { Code } from "lucide-react";
 
 const StrawHatIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg 
@@ -24,20 +25,6 @@ const StrawHatIcon = (props: React.SVGProps<SVGSVGElement>) => (
     </svg>
 );
 
-const JollyRogerIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg 
-      xmlns="http://www.w3.org/2000/svg" 
-      width="24" 
-      height="24" 
-      viewBox="0 0 24 24" 
-      fill="#fff"
-      {...props}
-    >
-        <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zM8.5 11c-.828 0-1.5.672-1.5 1.5S7.672 14 8.5 14s1.5-.672 1.5-1.5S9.328 11 8.5 11zm7 0c-.828 0-1.5.672-1.5 1.5S14.672 14 15.5 14s1.5-.672 1.5-1.5S16.328 11 15.5 11zM12 18c-2.485 0-4.764-1.07-6.383-2.818l1.724-.972c1.17 1.17 2.722 1.79 4.659 1.79s3.489-.62 4.659-1.79l1.724.972C16.764 16.93 14.485 18 12 18z" />
-    </svg>
-);
-
-
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
 
@@ -58,8 +45,8 @@ export function ThemeToggle() {
         )}
       >
         {theme === 'dark' ? 
-            <StrawHatIcon className="h-5 w-5" /> : 
-            <JollyRogerIcon className="h-5 w-5" fill="black" />
+            <Code className="h-5 w-5 text-accent" /> :
+            <StrawHatIcon className="h-5 w-5" />
         }
       </div>
     </button>
