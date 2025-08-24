@@ -42,7 +42,7 @@ const projects: Project[] = [{
     technologies: ['Python', 'OpenCV', 'YOLOv8'],
     liveUrl: 'https://github.com/Udaysurisetty027/Players_face_recognition_system',
     githubUrl: 'https://github.com/Udaysurisetty027/Players_face_recognition_system',
-    image: 'https://placehold.co/600x400.png',
+    image: '/project-facial-recognition.png', // Example of using a local image from the 'public' folder
     aiHint: 'facial recognition',
 }, {
     id: '2',
