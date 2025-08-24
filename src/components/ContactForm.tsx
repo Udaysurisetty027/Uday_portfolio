@@ -13,7 +13,7 @@ import { Card } from "@/components/ui/card";
 import { useState } from "react";
 
 // 1. Get your Formspree endpoint URL from https://formspree.io/
-const FORMSPREE_URL = "https://formspree.io/f/your_form_id";
+const FORMSPREE_URL = "https://formspree.io/f/movnaewl";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
