@@ -137,7 +137,7 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
         <Card>
             <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle>Manage Projects</CardTitle>
-                <Dialog open={isFormOpen} onOpenChange={setFormOpen}>
+                <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
                     <DialogTrigger asChild>
                         <Button><Plus className="mr-2"/> Add Project</Button>
                     </DialogTrigger>
@@ -145,7 +145,7 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
                         <DialogHeader>
                             <DialogTitle>Add New Project</DialogTitle>
                         </DialogHeader>
-                        <ProjectForm onSave={handleAddProject} onFinished={() => setFormOpen(false)} />
+                        <ProjectForm onSave={handleAddProject} onFinished={() => setIsFormOpen(false)} />
                     </DialogContent>
                 </Dialog>
             </CardHeader>
