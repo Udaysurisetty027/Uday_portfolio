@@ -1,3 +1,6 @@
+
+'use client'
+
 import type { FC } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -17,6 +20,8 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel"
+import Autoplay from "embla-carousel-autoplay"
+import React from 'react';
 
 
 const Section: FC<{ id: string; title: string; children: React.ReactNode, className?: string }> = ({ id, title, children, className = '' }) => (
@@ -142,47 +147,56 @@ const ProjectsSection = ({ projects }: { projects: Project[] }) => {
     );
 };
 
-const CertificationsSection = ({ certifications }: { certifications: Certification[] }) => (
-  <Section id="certifications" title="Certifications" className="bg-secondary/50 dark:bg-card">
-    <Carousel
-      opts={{
-        align: "start",
-        loop: true,
-      }}
-      className="w-full max-w-5xl mx-auto"
-    >
-      <CarouselContent>
-        {certifications.map((cert) => (
-          <CarouselItem key={cert.id} className="md:basis-1/2 lg:basis-1/3">
-            <div className="p-1">
-              <Card className="flex flex-col overflow-hidden shadow-lg transition-shadow duration-300 h-full aura-glow rounded-xl">
-                <CardHeader className="flex-row items-center gap-4">
-                  <div className="p-2 bg-accent/20 rounded-full">
-                    <Award className="h-8 w-8 text-accent" />
-                  </div>
-                  <CardTitle>{cert.title}</CardTitle>
-                </CardHeader>
-                <CardContent className="flex-grow text-muted-foreground">
-                  <p>Issued by: <span className="font-semibold text-foreground">{cert.issuer}</span></p>
-                  <p>Date: <span className="font-semibold text-foreground">{cert.date}</span></p>
-                </CardContent>
-                <CardFooter>
-                  <Button asChild variant="outline" className="w-full">
-                    <a href={cert.url} target="_blank" rel="noopener noreferrer">
-                      <ExternalLink className="mr-2 h-4 w-4" /> View Credential
-                    </a>
-                  </Button>
-                </CardFooter>
-              </Card>
-            </div>
-          </CarouselItem>
-        ))}
-      </CarouselContent>
-      <CarouselPrevious />
-      <CarouselNext />
-    </Carousel>
-  </Section>
-);
+const CertificationsSection = ({ certifications }: { certifications: Certification[] }) => {
+  const plugin = React.useRef(
+    Autoplay({ delay: 2000, stopOnInteraction: true })
+  )
+
+  return (
+    <Section id="certifications" title="Certifications" className="bg-secondary/50 dark:bg-card">
+      <Carousel
+        plugins={[plugin.current]}
+        opts={{
+          align: "start",
+          loop: true,
+        }}
+        className="w-full max-w-lg mx-auto"
+        onMouseEnter={plugin.current.stop}
+        onMouseLeave={plugin.current.reset}
+      >
+        <CarouselContent>
+          {certifications.map((cert) => (
+            <CarouselItem key={cert.id}>
+              <div className="p-1">
+                <Card className="flex flex-col overflow-hidden shadow-lg transition-shadow duration-300 h-full aura-glow rounded-xl">
+                  <CardHeader className="flex-row items-center gap-4">
+                    <div className="p-2 bg-accent/20 rounded-full">
+                      <Award className="h-8 w-8 text-accent" />
+                    </div>
+                    <CardTitle>{cert.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="flex-grow text-muted-foreground">
+                    <p>Issued by: <span className="font-semibold text-foreground">{cert.issuer}</span></p>
+                    <p>Date: <span className="font-semibold text-foreground">{cert.date}</span></p>
+                  </CardContent>
+                  <CardFooter>
+                    <Button asChild variant="outline" className="w-full">
+                      <a href={cert.url} target="_blank" rel="noopener noreferrer">
+                        <ExternalLink className="mr-2 h-4 w-4" /> View Credential
+                      </a>
+                    </Button>
+                  </CardFooter>
+                </Card>
+              </div>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious />
+        <CarouselNext />
+      </Carousel>
+    </Section>
+  )
+};
 
 const ContactSection = () => (
   <Section id="contact" title="Get In Touch">
@@ -195,26 +209,39 @@ const ContactSection = () => (
   </Section>
 );
 
-export default async function Home() {
-  const skills = await getSkills();
-  const projects = await getProjects();
-  const certifications = await getCertifications();
 
-  return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground selection:bg-accent selection:text-accent-foreground">
-      <AnimatedBackground />
-      <div className="relative z-10">
-        <Header />
-        <main className="flex-1">
-          <HeroSection />
-          <AboutSection />
-          <SkillsSection skills={skills} />
-          <ProjectsSection projects={projects} />
-          <CertificationsSection certifications={certifications} />
-          <ContactSection />
-        </main>
-        <Footer />
-      </div>
-    </div>
-  );
+export default function Home() {
+    const [skills, setSkills] = React.useState<string[]>([]);
+    const [projects, setProjects] = React.useState<Project[]>([]);
+    const [certifications, setCertifications] = React.useState<Certification[]>([]);
+
+    React.useEffect(() => {
+        const fetchData = async () => {
+            const skillsData = await getSkills();
+            setSkills(skillsData);
+            const projectsData = await getProjects();
+            setProjects(projectsData);
+            const certsData = await getCertifications();
+            setCertifications(certsData);
+        };
+        fetchData();
+    }, []);
+
+    return (
+        <div className="flex flex-col min-h-screen bg-background text-foreground selection:bg-accent selection:text-accent-foreground">
+            <AnimatedBackground />
+            <div className="relative z-10">
+                <Header />
+                <main className="flex-1">
+                    <HeroSection />
+                    <AboutSection />
+                    <SkillsSection skills={skills} />
+                    <ProjectsSection projects={projects} />
+                    <CertificationsSection certifications={certifications} />
+                    <ContactSection />
+                </main>
+                <Footer />
+            </div>
+        </div>
+    );
 }
