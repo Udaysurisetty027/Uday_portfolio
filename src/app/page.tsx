@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Github, ExternalLink, Download, Award } from 'lucide-react';
-import { getProjects, getSkills, getCertifications } from '@/lib/data';
 import type { Project, Certification, Skill } from '@/lib/data';
+import { getProjects, getSkills, getCertifications } from '@/lib/data';
 import { ContactForm } from '@/components/ContactForm';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -211,21 +211,9 @@ const ContactSection = () => (
 
 
 export default function Home() {
-    const [skills, setSkills] = React.useState<Skill[]>([]);
-    const [projects, setProjects] = React.useState<Project[]>([]);
-    const [certifications, setCertifications] = React.useState<Certification[]>([]);
-
-    React.useEffect(() => {
-        const fetchData = async () => {
-            const skillsData = await getSkills();
-            setSkills(skillsData);
-            const projectsData = await getProjects();
-            setProjects(projectsData);
-            const certsData = await getCertifications();
-            setCertifications(certsData);
-        };
-        fetchData();
-    }, []);
+    const skills = getSkills();
+    const projects = getProjects();
+    const certifications = getCertifications();
 
     return (
         <div className="flex flex-col min-h-screen bg-background text-foreground selection:bg-accent selection:text-accent-foreground">

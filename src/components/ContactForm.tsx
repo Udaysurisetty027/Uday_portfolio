@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -11,8 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Send, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useState } from "react";
-import { generateDraftReply, GenerateDraftReplyInput } from "@/ai/flows/generate-draft-reply";
-import { addMessage } from "@/services/firestore";
+import { generateDraftReply } from "@/ai/flows/generate-draft-reply";
 
 
 const formSchema = z.object({
@@ -39,7 +39,8 @@ export function ContactForm() {
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
     try {
-        await addMessage(values);
+        // Since we are not storing messages anymore, we can just show a success toast
+        // and optionally use the AI feature.
 
         toast({
             title: "Message Sent!",
