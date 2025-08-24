@@ -12,8 +12,8 @@ import { Send, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useState } from "react";
 import { generateDraftReply, GenerateDraftReplyInput } from "@/ai/flows/generate-draft-reply";
+import { addMessage } from "@/services/firestore";
 
-const FORMSPREE_URL = "https://formspree.io/f/movnaewl";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -39,31 +39,25 @@ export function ContactForm() {
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
     try {
-        const response = await fetch(FORMSPREE_URL, {
-            method: 'POST',
-            headers: {
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify(values)
+        await addMessage(values);
+
+        toast({
+            title: "Message Sent!",
+            description: "Thanks for reaching out! I'll get back to you soon.",
         });
+        form.reset();
 
-        if (response.ok) {
-            toast({
-                title: "Message Sent!",
-                description: "Thanks for reaching out! I'll get back to you soon.",
-            });
-            form.reset();
-
-            // AI Feature: Generate a draft reply
+        // AI Feature: Generate a draft reply
+        try {
             const draft = await generateDraftReply({name: values.name, message: values.message});
             toast({
                 title: "AI Suggestion: Draft Reply",
                 description: <p className="text-sm">{draft}</p>,
                 duration: 15000, // Show for longer
             });
-
-        } else {
-            throw new Error('Failed to send message');
+        } catch (aiError) {
+            console.warn("AI draft generation failed, but the message was sent.", aiError);
+            // Don't show an error to the user for this, it's a non-critical feature.
         }
 
     } catch (error) {
