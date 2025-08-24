@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from '@/components/ui/badge';
 import { Github, ExternalLink, Download, Award } from 'lucide-react';
 import { getProjects, getSkills, getCertifications } from '@/lib/data';
-import type { Project, Certification } from '@/lib/data';
+import type { Project, Certification, Skill } from '@/lib/data';
 import { ContactForm } from '@/components/ContactForm';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -85,17 +85,17 @@ const AboutSection = () => (
   </Section>
 );
 
-const SkillsSection = ({ skills }: { skills: string[] }) => {
+const SkillsSection = ({ skills }: { skills: Skill[] }) => {
     return (
         <Section id="skills" title="My Skills" className="bg-secondary/50 dark:bg-card">
             <div className="flex flex-wrap justify-center gap-4">
                 {skills.map((skill) => (
                     <Badge
-                        key={skill}
+                        key={skill.id}
                         variant="default"
                         className="px-6 py-3 text-lg cursor-pointer transition-all duration-300 bg-accent text-accent-foreground hover:bg-accent/90 interactive-glow"
                     >
-                        {skill}
+                        {skill.name}
                     </Badge>
                 ))}
             </div>
@@ -211,7 +211,7 @@ const ContactSection = () => (
 
 
 export default function Home() {
-    const [skills, setSkills] = React.useState<string[]>([]);
+    const [skills, setSkills] = React.useState<Skill[]>([]);
     const [projects, setProjects] = React.useState<Project[]>([]);
     const [certifications, setCertifications] = React.useState<Certification[]>([]);
 

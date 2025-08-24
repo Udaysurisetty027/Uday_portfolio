@@ -2,11 +2,20 @@
 'use server';
 
 import { db } from '@/lib/firebase';
-import { collection, getDocs, addDoc, doc, updateDoc, deleteDoc, query, where } from 'firebase/firestore';
-import type { Project, Certification } from '@/lib/data';
+import { collection, getDocs, addDoc, doc, updateDoc, deleteDoc, query, where, documentId } from 'firebase/firestore';
+import type { Project, Certification, Skill } from '@/lib/data';
 
 // These arrays act as default/fallback data if Firestore is empty.
-const defaultSkills = ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Firebase', 'Genkit', 'Node.js', 'Google Cloud'];
+const defaultSkills: Omit<Skill, 'id'>[] = [
+    { name: 'React' },
+    { name: 'Next.js' },
+    { name: 'TypeScript' },
+    { name: 'Tailwind CSS' },
+    { name: 'Firebase' },
+    { name: 'Genkit' },
+    { name: 'Node.js' },
+    { name: 'Google Cloud' }
+];
 
 const defaultProjects: Omit<Project, 'id'>[] = [{
     title: 'AI-Powered Portfolio',
@@ -53,47 +62,39 @@ const defaultCertifications: Omit<Certification, 'id'>[] = [
 async function seedCollection(collectionName: string, defaults: any[]) {
     console.log(`Seeding ${collectionName}...`);
     const collectionRef = collection(db, collectionName);
+    const seededItems = [];
     for (const item of defaults) {
-        // In skills, the doc *is* the data, with 'name' field
-        const docData = collectionName === 'skills' ? { name: item } : item;
-        await addDoc(collectionRef, docData);
+        const docRef = await addDoc(collectionRef, item);
+        seededItems.push({ id: docRef.id, ...item });
     }
+    return seededItems;
 }
 
 
 // --- Skills ---
-export async function getSkills(): Promise<string[]> {
+export async function getSkills(): Promise<Skill[]> {
     try {
         const skillsCol = collection(db, 'skills');
         const skillSnapshot = await getDocs(skillsCol);
         
         if (skillSnapshot.empty) {
             console.log('No skills in Firestore, seeding with default skills.');
-            await seedCollection('skills', defaultSkills);
-            return defaultSkills;
+            return await seedCollection('skills', defaultSkills);
         }
 
-        const skillsList = skillSnapshot.docs.map(doc => doc.data().name as string);
-        return skillsList;
+        return skillSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Skill));
     } catch (error) {
         console.error("Error getting skills, returning default data:", error);
-        return defaultSkills; // Return defaults on error
+        return defaultSkills.map((s, i) => ({ ...s, id: `default-${i}` }));
     }
 }
 
-export async function addSkill(skillName: string): Promise<void> {
-    const skillsCol = collection(db, 'skills');
-    await addDoc(skillsCol, { name: skillName });
+export async function addSkill(skill: Omit<Skill, 'id'>): Promise<void> {
+    await addDoc(collection(db, 'skills'), skill);
 }
 
-export async function deleteSkill(skillName: string): Promise<void> {
-    const skillsCol = collection(db, 'skills');
-    const q = query(skillsCol, where("name", "==", skillName));
-    const querySnapshot = await getDocs(q);
-    
-    querySnapshot.forEach(async (docSnapshot) => {
-        await deleteDoc(doc(db, 'skills', docSnapshot.id));
-    });
+export async function deleteSkill(id: string): Promise<void> {
+    await deleteDoc(doc(db, 'skills', id));
 }
 
 
@@ -105,9 +106,7 @@ export async function getProjects(): Promise<Project[]> {
 
         if (projectSnapshot.empty) {
             console.log('No projects in Firestore, seeding with default projects.');
-            await seedCollection('projects', defaultProjects);
-            // Return projects with temporary IDs
-            return defaultProjects.map((p, i) => ({ ...p, id: `default-${i}` }));
+            return await seedCollection('projects', defaultProjects);
         }
 
         return projectSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
@@ -138,8 +137,7 @@ export async function getCertifications(): Promise<Certification[]> {
 
         if (certsSnapshot.empty) {
             console.log('No certifications in Firestore, seeding with default certifications.');
-            await seedCollection('certifications', defaultCertifications);
-            return defaultCertifications.map((c, i) => ({ ...c, id: `default-${i}` }));
+            return await seedCollection('certifications', defaultCertifications);
         }
 
         return certsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Certification));

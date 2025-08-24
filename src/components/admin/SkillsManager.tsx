@@ -17,7 +17,7 @@ import {
     FormItem,
     FormMessage,
 } from '@/components/ui/form';
-import { useAdmin } from '@/app/admin/page'; // Import the hook
+import { useAdmin } from '@/context/AdminContext';
 
 const skillSchema = z.object({
   name: z.string().min(1, 'Skill name cannot be empty.'),
@@ -26,7 +26,7 @@ const skillSchema = z.object({
 type SkillFormValues = z.infer<typeof skillSchema>;
 
 export function SkillsManager() {
-    const { skills, handleAddSkill, handleDeleteSkill } = useAdmin(); // Use the context
+    const { skills, addSkill, deleteSkill } = useAdmin();
     const [deletingSkill, setDeletingSkill] = useState<string | null>(null);
 
     const form = useForm<SkillFormValues>({
@@ -37,12 +37,12 @@ export function SkillsManager() {
     const { isSubmitting } = form.formState;
 
     const onAddSubmit: SubmitHandler<SkillFormValues> = async (values) => {
-        if (skills.includes(values.name)) {
+        if (skills.some(skill => skill.name.toLowerCase() === values.name.toLowerCase())) {
             form.setError('name', { type: 'manual', message: 'Skill already exists.' });
             return;
         }
         try {
-            await handleAddSkill(values.name);
+            await addSkill({ name: values.name });
             form.reset();
         } catch (e) {
             console.error(e);
@@ -50,10 +50,10 @@ export function SkillsManager() {
         }
     };
 
-    const onDeleteClick = async (skillToDelete: string) => {
-        setDeletingSkill(skillToDelete);
+    const onDeleteClick = async (id: string) => {
+        setDeletingSkill(id);
         try {
-            await handleDeleteSkill(skillToDelete);
+            await deleteSkill(id);
         } catch (e) {
              console.error(e);
         } finally {
@@ -92,16 +92,16 @@ export function SkillsManager() {
                 </Form>
                 <div className="flex flex-wrap gap-2">
                     {skills.map(skill => (
-                        <Badge key={skill} variant="secondary" className="pl-3 pr-1 py-1 text-base">
-                            {skill}
+                        <Badge key={skill.id} variant="secondary" className="pl-3 pr-1 py-1 text-base">
+                            {skill.name}
                             <Button
                                 size="icon"
                                 variant="ghost"
                                 className="h-6 w-6 ml-1"
-                                onClick={() => onDeleteClick(skill)}
+                                onClick={() => onDeleteClick(skill.id)}
                                 disabled={isSubmitting || !!deletingSkill}
                             >
-                                {deletingSkill === skill ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
+                                {deletingSkill === skill.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
                             </Button>
                         </Badge>
                     ))}

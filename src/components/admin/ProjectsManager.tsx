@@ -28,7 +28,7 @@ import {
     DialogTrigger,
     DialogClose
 } from "@/components/ui/dialog"
-import { useAdmin } from '@/app/admin/page'; // Import the hook
+import { useAdmin } from '@/context/AdminContext'; // Import the hook
 
 
 const projectSchema = z.object({
@@ -111,18 +111,27 @@ function ProjectForm({ project, onSave, onFinished }: { project?: Project, onSav
 
 
 export function ProjectsManager() {
-    const { projects, handleAddProject, handleUpdateProject, handleDeleteProject } = useAdmin();
+    const { projects, addProject, updateProject, deleteProject } = useAdmin();
     const { toast } = useToast();
     const [isAddFormOpen, setAddFormOpen] = useState(false);
 
     const onDelete = async (id: string) => {
         if (confirm("Are you sure you want to delete this project?")) {
             try {
-                await handleDeleteProject(id);
+                await deleteProject(id);
             } catch (e) {
                 toast({ title: "Error deleting project", variant: "destructive" });
             }
         }
+    }
+    
+    const onAdd = async (data: Omit<Project, 'id'>) => {
+        await addProject(data);
+        setAddFormOpen(false);
+    }
+    
+    const onUpdate = async (id: string, data: Project) => {
+        await updateProject(id, data);
     }
 
     return (
@@ -137,7 +146,7 @@ export function ProjectsManager() {
                         <DialogHeader>
                             <DialogTitle>Add New Project</DialogTitle>
                         </DialogHeader>
-                        <ProjectForm onSave={handleAddProject} onFinished={() => setAddFormOpen(false)} />
+                        <ProjectForm onSave={onAdd} onFinished={() => setAddFormOpen(false)} />
                     </DialogContent>
                 </Dialog>
             </CardHeader>
@@ -157,10 +166,12 @@ export function ProjectsManager() {
                                         </DialogHeader>
                                         <ProjectForm
                                             project={project}
-                                            onSave={(data) => handleUpdateProject(project.id, data)}
+                                            onSave={(data) => onUpdate(project.id, data)}
                                             onFinished={() => {
-                                                // Hack to close dialog. A better way would be to manage state from parent.
-                                                document.dispatchEvent(new KeyboardEvent('keydown', {'key': 'Escape'}));
+                                                const a = document.querySelector('[data-radix-collection-item] > button');
+                                                if (a) {
+                                                    (a as any).click();
+                                                }
                                             }}
                                         />
                                     </DialogContent>
@@ -177,4 +188,3 @@ export function ProjectsManager() {
         </Card>
     );
 }
-

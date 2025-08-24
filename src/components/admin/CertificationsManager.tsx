@@ -27,7 +27,7 @@ import {
     DialogTrigger,
     DialogClose
 } from "@/components/ui/dialog";
-import { useAdmin } from '@/app/admin/page'; // Import the hook
+import { useAdmin } from '@/context/AdminContext';
 
 const certificationSchema = z.object({
     title: z.string().min(1, "Title is required"),
@@ -92,19 +92,29 @@ function CertificationForm({ certification, onSave, onFinished }: { certificatio
 
 
 export function CertificationsManager() {
-    const { certifications, handleAddCertification, handleUpdateCertification, handleDeleteCertification } = useAdmin();
+    const { certifications, addCertification, updateCertification, deleteCertification } = useAdmin();
     const { toast } = useToast();
     const [isAddFormOpen, setAddFormOpen] = useState(false);
 
     const onDelete = async (id: string) => {
         if (confirm("Are you sure you want to delete this certification?")) {
             try {
-                await handleDeleteCertification(id);
+                await deleteCertification(id);
             } catch (e) {
                 toast({ title: "Error deleting certification", variant: "destructive" });
             }
         }
     }
+    
+    const onAdd = async (data: Omit<Certification, 'id'>) => {
+        await addCertification(data);
+        setAddFormOpen(false);
+    }
+
+    const onUpdate = async (id: string, data: Certification) => {
+         await updateCertification(id, data);
+    }
+
 
     return (
         <Card>
@@ -118,7 +128,7 @@ export function CertificationsManager() {
                         <DialogHeader>
                             <DialogTitle>Add New Certification</DialogTitle>
                         </DialogHeader>
-                        <CertificationForm onSave={handleAddCertification} onFinished={() => setAddFormOpen(false)} />
+                        <CertificationForm onSave={onAdd} onFinished={() => setAddFormOpen(false)} />
                     </DialogContent>
                 </Dialog>
             </CardHeader>
@@ -141,9 +151,12 @@ export function CertificationsManager() {
                                         </DialogHeader>
                                         <CertificationForm
                                           certification={cert}
-                                          onSave={(data) => handleUpdateCertification(cert.id, data)}
+                                          onSave={(data) => onUpdate(cert.id, data)}
                                           onFinished={() => {
-                                            document.dispatchEvent(new KeyboardEvent('keydown', {'key': 'Escape'}));
+                                            const a = document.querySelector('[data-radix-collection-item] > button');
+                                            if (a) {
+                                                (a as any).click();
+                                            }
                                           }}
                                         />
                                     </DialogContent>
@@ -160,4 +173,3 @@ export function CertificationsManager() {
         </Card>
     );
 }
-
