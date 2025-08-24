@@ -42,43 +42,59 @@ const projects: Project[] = [{
     technologies: ['Python', 'OpenCV', 'YOLOv8'],
     liveUrl: 'https://github.com/Udaysurisetty027/Players_face_recognition_system',
     githubUrl: 'https://github.com/Udaysurisetty027/Players_face_recognition_system',
-    image: '/project-facial-recognition.png', // Example of using a local image from the 'public' folder
+    image: '/FACE_IOT.png', // Example of using a local image from the 'public' folder
     aiHint: 'facial recognition',
 }, {
     id: '2',
     title: 'E-commerce Platform',
     description: 'A full-featured online store with a shopping cart, product catalog, and secure checkout.',
-    technologies: ['React', 'Firebase', 'Stripe', 'Node.js'],
+    technologies: ['Firebase', 'HTML', 'CSS' , 'JavaScript'],
     liveUrl: '#',
     githubUrl: '#',
-    image: 'https://placehold.co/600x400.png',
+    image: '/ecm.jpg',
     aiHint: 'online shopping',
 }, {
-    id: '3',
+    id: '4',
     title: 'Data Visualization Dashboard',
     description: 'An interactive dashboard for visualizing complex datasets using charts and graphs.',
     technologies: ['D3.js', 'React', 'Python', 'Flask'],
     liveUrl: '#',
     githubUrl: '#',
-    image: 'https://placehold.co/600x400.png',
+    image: '/data.png',
     aiHint: 'charts graphs',
+},{
+    id: '3',
+    title: 'Gas Detection System with AWS IoT Core',
+    description: ' Developed an IoT-based gas leakage detection system using Python and MQTT protocol. Data was transmitted to AWS IoT Core for real-time monitoring. Implemented alerts and logging. Automated emergency protocols to trigger ventilation systems upon methane detection, mitigating risk by 90% in lab environments.',
+    technologies: [' ESP32', 'MQTT', 'AWS IoT Core'],
+    liveUrl: '#',
+    githubUrl: '#',
+    image: '/aws.png',
+    aiHint: 'AWS',
 }];
 
 const certifications: Certification[] = [
     {
         id: '1',
-        title: 'Google Cloud Certified',
-        issuer: 'Google',
-        date: '2023-10-26',
-        url: '#',
+        title: 'AWS Certified Solution Architect Associate',
+        issuer: 'GeeksforGeeks',
+        date: '2025-07-26',
+        url: 'https://www.geeksforgeeks.org/user/udaysurisetty2004/',
     },
     {
         id: '2',
-        title: 'GenAI for Developers',
-        issuer: 'Google Cloud',
-        date: '2024-01-15',
-        url: '#',
+        title: 'SQL',
+        issuer: 'Hacker Rank',
+        date: '2024-08-18',
+        url: 'https://www.hackerrank.com/certificates/iframe/33c4082a9384',
     },
+    {
+        id: '3',
+        title: ' Digital Marketing',
+        issuer: 'Hubspot',
+        date: '2023-02-28',
+        url: 'https://www.hackerrank.com/certificates/iframe/33c4082a9384',
+    }
 ];
 
 export function getSkills(): Skill[] {

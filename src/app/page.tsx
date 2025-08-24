@@ -75,7 +75,7 @@ const AboutSection = () => (
           My journey in tech is driven by a constant curiosity and a desire to learn. I'm currently diving deep into the world of Generative AI, exploring how it can be integrated into applications to create more intelligent and personalized experiences.
         </p>
         <Button asChild size="lg" variant="outline" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground interactive-glow">
-          <a href="/resume.pdf" download>
+          <a href="/uday_ey.pdf" download>
             <Download className="mr-2 h-5 w-5" />
             Download Resume
           </a>
