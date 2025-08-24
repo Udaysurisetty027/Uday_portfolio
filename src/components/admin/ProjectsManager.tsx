@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -16,7 +17,6 @@ import {
     FormLabel,
     FormMessage
 } from '@/components/ui/form';
-import { addProject, updateProject, deleteProject, getProjects } from '@/services/firestore';
 import type { Project } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Trash2, Edit, Plus } from 'lucide-react';
@@ -26,7 +26,9 @@ import {
     DialogHeader,
     DialogTitle,
     DialogTrigger,
+    DialogClose
 } from "@/components/ui/dialog"
+import { useAdmin } from '@/app/admin/page'; // Import the hook
 
 
 const projectSchema = z.object({
@@ -43,7 +45,7 @@ type ProjectFormValues = z.infer<typeof projectSchema>;
 
 function ProjectForm({ project, onSave, onFinished }: { project?: Project, onSave: (data: any) => Promise<void>, onFinished: () => void }) {
     const [isLoading, setIsLoading] = useState(false);
-    const { toast } = useToast();
+    
     const form = useForm<ProjectFormValues>({
         resolver: zodResolver(projectSchema),
         defaultValues: {
@@ -62,10 +64,9 @@ function ProjectForm({ project, onSave, onFinished }: { project?: Project, onSav
         const projectData = { ...data, technologies: data.technologies.split(',').map(t => t.trim()) };
         try {
             await onSave(projectData);
-            toast({ title: `Project ${project ? 'updated' : 'added'} successfully` });
             onFinished();
         } catch (e) {
-            toast({ title: `Error ${project ? 'updating' : 'adding'} project`, variant: 'destructive' });
+            console.error(e)
         }
         setIsLoading(false);
     }
@@ -94,39 +95,30 @@ function ProjectForm({ project, onSave, onFinished }: { project?: Project, onSav
                 <FormField control={form.control} name="aiHint" render={({ field }) => (
                     <FormItem><FormLabel>AI Hint</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
-                <Button type="submit" disabled={isLoading}>
-                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Save Project
-                </Button>
+                <div className="flex justify-end gap-2">
+                    <DialogClose asChild>
+                        <Button type="button" variant="outline">Cancel</Button>
+                    </DialogClose>
+                    <Button type="submit" disabled={isLoading}>
+                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Save Project
+                    </Button>
+                </div>
             </form>
         </Form>
     );
 }
 
 
-export function ProjectsManager({ initialProjects }: { initialProjects: Project[] }) {
-    const [projects, setProjects] = useState<Project[]>(initialProjects);
-    const [isFormOpen, setIsFormOpen] = useState(false);
+export function ProjectsManager() {
+    const { projects, handleAddProject, handleUpdateProject, handleDeleteProject } = useAdmin();
     const { toast } = useToast();
+    const [isAddFormOpen, setAddFormOpen] = useState(false);
 
-    const handleAddProject = async (data: any) => {
-        await addProject(data);
-        const newProjects = await getProjects(); // re-fetch to get new ID
-        setProjects(newProjects);
-    }
-
-    const handleUpdateProject = (id: string) => async (data: any) => {
-        await updateProject(id, data);
-        const newProjects = await getProjects();
-        setProjects(newProjects);
-    }
-
-    const handleDeleteProject = async (id: string) => {
+    const onDelete = async (id: string) => {
         if (confirm("Are you sure you want to delete this project?")) {
             try {
-                await deleteProject(id);
-                setProjects(projects.filter(p => p.id !== id));
-                toast({ title: "Project deleted" });
+                await handleDeleteProject(id);
             } catch (e) {
                 toast({ title: "Error deleting project", variant: "destructive" });
             }
@@ -137,7 +129,7 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
         <Card>
             <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle>Manage Projects</CardTitle>
-                <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+                <Dialog open={isAddFormOpen} onOpenChange={setAddFormOpen}>
                     <DialogTrigger asChild>
                         <Button><Plus className="mr-2"/> Add Project</Button>
                     </DialogTrigger>
@@ -145,7 +137,7 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
                         <DialogHeader>
                             <DialogTitle>Add New Project</DialogTitle>
                         </DialogHeader>
-                        <ProjectForm onSave={handleAddProject} onFinished={() => setIsFormOpen(false)} />
+                        <ProjectForm onSave={handleAddProject} onFinished={() => setAddFormOpen(false)} />
                     </DialogContent>
                 </Dialog>
             </CardHeader>
@@ -163,14 +155,18 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
                                         <DialogHeader>
                                             <DialogTitle>Edit Project</DialogTitle>
                                         </DialogHeader>
-                                        <ProjectForm project={project} onSave={handleUpdateProject(project.id)} onFinished={() => {
-                                            // A bit of a hack to close the dialog
-                                            document.dispatchEvent(new KeyboardEvent('keydown', {'key': 'Escape'}));
-                                        }} />
+                                        <ProjectForm
+                                            project={project}
+                                            onSave={(data) => handleUpdateProject(project.id, data)}
+                                            onFinished={() => {
+                                                // Hack to close dialog. A better way would be to manage state from parent.
+                                                document.dispatchEvent(new KeyboardEvent('keydown', {'key': 'Escape'}));
+                                            }}
+                                        />
                                     </DialogContent>
                                 </Dialog>
 
-                                <Button size="icon" variant="destructive" onClick={() => handleDeleteProject(project.id)}>
+                                <Button size="icon" variant="destructive" onClick={() => onDelete(project.id)}>
                                     <Trash2 className="h-4 w-4" />
                                 </Button>
                             </div>
@@ -181,3 +177,4 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
         </Card>
     );
 }
+

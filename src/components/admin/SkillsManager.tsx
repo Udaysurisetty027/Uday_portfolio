@@ -1,15 +1,13 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { X, Plus, Loader2 } from 'lucide-react';
-import { addSkill, deleteSkill, getSkills } from '@/services/firestore';
-import { useToast } from '@/hooks/use-toast';
-import { useForm } from 'react-hook-form';
+import { useForm, SubmitHandler } from 'react-hook-form';
 import * as z from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -19,6 +17,7 @@ import {
     FormItem,
     FormMessage,
 } from '@/components/ui/form';
+import { useAdmin } from '@/app/admin/page'; // Import the hook
 
 const skillSchema = z.object({
   name: z.string().min(1, 'Skill name cannot be empty.'),
@@ -26,50 +25,39 @@ const skillSchema = z.object({
 
 type SkillFormValues = z.infer<typeof skillSchema>;
 
-export function SkillsManager({ initialSkills }: { initialSkills: string[] }) {
-    const [skills, setSkills] = useState<string[]>(initialSkills);
-    const [isDeleting, setIsDeleting] = useState<string | null>(null);
-    const { toast } = useToast();
+export function SkillsManager() {
+    const { skills, handleAddSkill, handleDeleteSkill } = useAdmin(); // Use the context
+    const [deletingSkill, setDeletingSkill] = useState<string | null>(null);
 
     const form = useForm<SkillFormValues>({
         resolver: zodResolver(skillSchema),
-        defaultValues: {
-            name: '',
-        },
+        defaultValues: { name: '' },
     });
     
     const { isSubmitting } = form.formState;
 
-    const refreshSkills = async () => {
-        const newSkills = await getSkills();
-        setSkills(newSkills);
-    };
-
-    const handleAddSkill = async (values: SkillFormValues) => {
+    const onAddSubmit: SubmitHandler<SkillFormValues> = async (values) => {
         if (skills.includes(values.name)) {
             form.setError('name', { type: 'manual', message: 'Skill already exists.' });
             return;
         }
         try {
-            await addSkill(values.name);
-            await refreshSkills();
-            toast({ title: 'Skill added successfully' });
+            await handleAddSkill(values.name);
             form.reset();
         } catch (e) {
-            toast({ title: 'Error adding skill', variant: 'destructive' });
+            console.error(e);
+            form.setError('root', { message: "Failed to add skill." });
         }
     };
 
-    const handleDeleteSkill = async (skillToDelete: string) => {
-        setIsDeleting(skillToDelete);
+    const onDeleteClick = async (skillToDelete: string) => {
+        setDeletingSkill(skillToDelete);
         try {
-            await deleteSkill(skillToDelete);
-            await refreshSkills();
-            toast({ title: 'Skill deleted successfully' });
+            await handleDeleteSkill(skillToDelete);
         } catch (e) {
-            toast({ title: 'Error deleting skill', variant: 'destructive' });
+             console.error(e);
         } finally {
-            setIsDeleting(null);
+            setDeletingSkill(null);
         }
     };
 
@@ -80,7 +68,7 @@ export function SkillsManager({ initialSkills }: { initialSkills: string[] }) {
             </CardHeader>
             <CardContent>
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(handleAddSkill)} className="flex gap-2 mb-4">
+                    <form onSubmit={form.handleSubmit(onAddSubmit)} className="flex gap-2 mb-4">
                         <FormField
                             control={form.control}
                             name="name"
@@ -90,14 +78,14 @@ export function SkillsManager({ initialSkills }: { initialSkills: string[] }) {
                                         <Input
                                             {...field}
                                             placeholder="Add new skill"
-                                            disabled={isSubmitting || !!isDeleting}
+                                            disabled={isSubmitting || !!deletingSkill}
                                         />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )}
                         />
-                        <Button type="submit" disabled={isSubmitting || !!isDeleting}>
+                        <Button type="submit" disabled={isSubmitting || !!deletingSkill}>
                             {isSubmitting ? <Loader2 className="animate-spin" /> : <Plus />}
                         </Button>
                     </form>
@@ -110,10 +98,10 @@ export function SkillsManager({ initialSkills }: { initialSkills: string[] }) {
                                 size="icon"
                                 variant="ghost"
                                 className="h-6 w-6 ml-1"
-                                onClick={() => handleDeleteSkill(skill)}
-                                disabled={isSubmitting || !!isDeleting}
+                                onClick={() => onDeleteClick(skill)}
+                                disabled={isSubmitting || !!deletingSkill}
                             >
-                                {isDeleting === skill ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
+                                {deletingSkill === skill ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
                             </Button>
                         </Badge>
                     ))}
@@ -122,4 +110,3 @@ export function SkillsManager({ initialSkills }: { initialSkills: string[] }) {
         </Card>
     );
 }
-

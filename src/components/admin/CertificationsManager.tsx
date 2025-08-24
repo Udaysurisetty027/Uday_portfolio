@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -15,7 +16,6 @@ import {
     FormLabel,
     FormMessage
 } from '@/components/ui/form';
-import { addCertification, updateCertification, deleteCertification, getCertifications } from '@/services/firestore';
 import type { Certification } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Trash2, Edit, Plus } from 'lucide-react';
@@ -25,7 +25,9 @@ import {
     DialogHeader,
     DialogTitle,
     DialogTrigger,
+    DialogClose
 } from "@/components/ui/dialog";
+import { useAdmin } from '@/app/admin/page'; // Import the hook
 
 const certificationSchema = z.object({
     title: z.string().min(1, "Title is required"),
@@ -38,7 +40,6 @@ type CertificationFormValues = z.infer<typeof certificationSchema>;
 
 function CertificationForm({ certification, onSave, onFinished }: { certification?: Certification, onSave: (data: any) => Promise<void>, onFinished: () => void }) {
     const [isLoading, setIsLoading] = useState(false);
-    const { toast } = useToast();
     const form = useForm<CertificationFormValues>({
         resolver: zodResolver(certificationSchema),
         defaultValues: {
@@ -53,10 +54,9 @@ function CertificationForm({ certification, onSave, onFinished }: { certificatio
         setIsLoading(true);
         try {
             await onSave(data);
-            toast({ title: `Certification ${certification ? 'updated' : 'added'} successfully` });
             onFinished();
         } catch (e) {
-            toast({ title: `Error ${certification ? 'updating' : 'adding'} certification`, variant: 'destructive' });
+            console.error(e);
         }
         setIsLoading(false);
     }
@@ -76,39 +76,30 @@ function CertificationForm({ certification, onSave, onFinished }: { certificatio
                 <FormField control={form.control} name="url" render={({ field }) => (
                     <FormItem><FormLabel>Credential URL</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                 )} />
-                <Button type="submit" disabled={isLoading}>
-                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Save Certification
-                </Button>
+                <div className="flex justify-end gap-2">
+                    <DialogClose asChild>
+                      <Button type="button" variant="outline">Cancel</Button>
+                    </DialogClose>
+                    <Button type="submit" disabled={isLoading}>
+                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Save Certification
+                    </Button>
+                </div>
             </form>
         </Form>
     );
 }
 
 
-export function CertificationsManager({ initialCertifications }: { initialCertifications: Certification[] }) {
-    const [certifications, setCertifications] = useState<Certification[]>(initialCertifications);
-    const [isFormOpen, setFormOpen] = useState(false);
+export function CertificationsManager() {
+    const { certifications, handleAddCertification, handleUpdateCertification, handleDeleteCertification } = useAdmin();
     const { toast } = useToast();
+    const [isAddFormOpen, setAddFormOpen] = useState(false);
 
-    const handleAddCertification = async (data: any) => {
-        await addCertification(data);
-        const newCerts = await getCertifications();
-        setCertifications(newCerts);
-    }
-
-    const handleUpdateCertification = (id: string) => async (data: any) => {
-        await updateCertification(id, data);
-        const newCerts = await getCertifications();
-        setCertifications(newCerts);
-    }
-
-    const handleDeleteCertification = async (id: string) => {
+    const onDelete = async (id: string) => {
         if (confirm("Are you sure you want to delete this certification?")) {
             try {
-                await deleteCertification(id);
-                setCertifications(certifications.filter(c => c.id !== id));
-                toast({ title: "Certification deleted" });
+                await handleDeleteCertification(id);
             } catch (e) {
                 toast({ title: "Error deleting certification", variant: "destructive" });
             }
@@ -119,7 +110,7 @@ export function CertificationsManager({ initialCertifications }: { initialCertif
         <Card>
             <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle>Manage Certifications</CardTitle>
-                <Dialog open={isFormOpen} onOpenChange={setFormOpen}>
+                <Dialog open={isAddFormOpen} onOpenChange={setAddFormOpen}>
                     <DialogTrigger asChild>
                         <Button><Plus className="mr-2"/> Add Certification</Button>
                     </DialogTrigger>
@@ -127,7 +118,7 @@ export function CertificationsManager({ initialCertifications }: { initialCertif
                         <DialogHeader>
                             <DialogTitle>Add New Certification</DialogTitle>
                         </DialogHeader>
-                        <CertificationForm onSave={handleAddCertification} onFinished={() => setFormOpen(false)} />
+                        <CertificationForm onSave={handleAddCertification} onFinished={() => setAddFormOpen(false)} />
                     </DialogContent>
                 </Dialog>
             </CardHeader>
@@ -148,13 +139,17 @@ export function CertificationsManager({ initialCertifications }: { initialCertif
                                         <DialogHeader>
                                             <DialogTitle>Edit Certification</DialogTitle>
                                         </DialogHeader>
-                                        <CertificationForm certification={cert} onSave={handleUpdateCertification(cert.id)} onFinished={() => {
+                                        <CertificationForm
+                                          certification={cert}
+                                          onSave={(data) => handleUpdateCertification(cert.id, data)}
+                                          onFinished={() => {
                                             document.dispatchEvent(new KeyboardEvent('keydown', {'key': 'Escape'}));
-                                        }} />
+                                          }}
+                                        />
                                     </DialogContent>
                                 </Dialog>
 
-                                <Button size="icon" variant="destructive" onClick={() => handleDeleteCertification(cert.id)}>
+                                <Button size="icon" variant="destructive" onClick={() => onDelete(cert.id)}>
                                     <Trash2 className="h-4 w-4" />
                                 </Button>
                             </div>
@@ -165,3 +160,4 @@ export function CertificationsManager({ initialCertifications }: { initialCertif
         </Card>
     );
 }
+
