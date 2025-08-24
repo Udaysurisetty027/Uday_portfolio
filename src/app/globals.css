@@ -32,25 +32,25 @@
   }
 
   .dark {
-    --background: 0 0% 15%; /* Dark Gray #262626, slightly different from #333 for better feel */
-    --foreground: 0 0% 98%;
-    --card: 0 0% 20%; /* #333333 */
-    --card-foreground: 0 0% 98%;
+    --background: 0 0% 5.1%; /* #0D0D0D */
+    --foreground: 0 0% 100%; /* #FFFFFF */
+    --card: 0 0% 10%; /* #1A1A1A for contrast */
+    --card-foreground: 0 0% 100%;
     --popover: 0 0% 10%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 275 85% 70%; /* Lighter Indigo */
-    --primary-foreground: 275 100% 15%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 180 80% 60%; /* Lighter Teal */
-    --accent-foreground: 180 100% 10%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 210 100% 56.1%; /* #1E90FF electric blue */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 60%;
+    --accent: 151 100% 50%; /* #00FF85 neon green */
+    --accent-foreground: 0 0% 5.1%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 25%;
-    --input: 240 3.7% 25%;
-    --ring: 180 80% 70%; /* Lighter Teal for focus rings */
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 151 100% 50%; /* neon green for focus */
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
