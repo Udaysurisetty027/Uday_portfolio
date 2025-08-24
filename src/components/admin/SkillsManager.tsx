@@ -12,12 +12,13 @@ import { useToast } from '@/hooks/use-toast';
 export function SkillsManager({ initialSkills }: { initialSkills: string[] }) {
     const [skills, setSkills] = useState<string[]>(initialSkills);
     const [newSkill, setNewSkill] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
+    const [isAdding, setIsAdding] = useState(false);
+    const [deletingSkill, setDeletingSkill] = useState<string | null>(null);
     const { toast } = useToast();
 
     const handleAddSkill = async () => {
         if (newSkill && !skills.includes(newSkill)) {
-            setIsLoading(true);
+            setIsAdding(true);
             try {
                 await addSkill(newSkill);
                 const newSkills = await getSkills();
@@ -27,12 +28,12 @@ export function SkillsManager({ initialSkills }: { initialSkills: string[] }) {
             } catch (e) {
                 toast({ title: "Error adding skill", variant: "destructive" });
             }
-            setIsLoading(false);
+            setIsAdding(false);
         }
     };
 
     const handleDeleteSkill = async (skillToDelete: string) => {
-        setIsLoading(true);
+        setDeletingSkill(skillToDelete);
         try {
             await deleteSkill(skillToDelete);
             const newSkills = await getSkills();
@@ -41,7 +42,7 @@ export function SkillsManager({ initialSkills }: { initialSkills: string[] }) {
         } catch(e) {
             toast({ title: "Error deleting skill", variant: "destructive" });
         }
-        setIsLoading(false);
+        setDeletingSkill(null);
     };
 
     return (
@@ -56,9 +57,10 @@ export function SkillsManager({ initialSkills }: { initialSkills: string[] }) {
                         onChange={(e) => setNewSkill(e.target.value)}
                         placeholder="Add new skill"
                         onKeyDown={(e) => e.key === 'Enter' && handleAddSkill()}
+                        disabled={isAdding || !!deletingSkill}
                     />
-                    <Button onClick={handleAddSkill} disabled={isLoading || !newSkill}>
-                        {isLoading ? <Loader2 className="animate-spin" /> : <Plus />}
+                    <Button onClick={handleAddSkill} disabled={isAdding || !!deletingSkill || !newSkill}>
+                        {isAdding ? <Loader2 className="animate-spin" /> : <Plus />}
                     </Button>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -70,9 +72,9 @@ export function SkillsManager({ initialSkills }: { initialSkills: string[] }) {
                                 variant="ghost"
                                 className="h-6 w-6 ml-1"
                                 onClick={() => handleDeleteSkill(skill)}
-                                disabled={isLoading}
+                                disabled={isAdding || !!deletingSkill}
                             >
-                                <X className="h-4 w-4" />
+                                {deletingSkill === skill ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
                             </Button>
                         </Badge>
                     ))}
