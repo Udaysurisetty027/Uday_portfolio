@@ -2,7 +2,7 @@
 'use server';
 
 import { db } from '@/lib/firebase';
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs, addDoc } from 'firebase/firestore';
 
 // To add, edit, or remove skills, just modify the array below.
 const defaultSkills = ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Firebase', 'Genkit', 'Node.js', 'Google Cloud'];
@@ -96,5 +96,19 @@ export async function getProjects(): Promise<any[]> {
     } catch (error) {
         console.error("Error getting projects, returning default data:", error);
         return defaultProjects;
+    }
+}
+
+// Messages
+export async function addMessage(message: { name: string, email: string, company?: string, message: string }) {
+    try {
+        const messagesCol = collection(db, 'messages');
+        await addDoc(messagesCol, {
+            ...message,
+            createdAt: new Date(),
+        });
+    } catch (error) {
+        console.error("Error adding message to Firestore:", error);
+        throw new Error("Could not save message.");
     }
 }

@@ -73,13 +73,7 @@ const AboutSection = () => (
   </Section>
 );
 
-const SkillsSection = () => {
-    const [skills, setSkills] = useState<string[]>([]);
-
-    useEffect(() => {
-        getSkills().then(setSkills);
-    }, []);
-
+const SkillsSection = ({ skills }: { skills: string[] }) => {
     return (
         <Section id="skills" title="My Skills" className="bg-secondary/50 dark:bg-card">
             <div className="flex flex-wrap justify-center gap-4">
@@ -97,13 +91,7 @@ const SkillsSection = () => {
     );
 };
 
-const ProjectsSection = () => {
-    const [projects, setProjects] = useState<Project[]>([]);
-
-    useEffect(() => {
-        getProjects().then(setProjects);
-    }, []);
-
+const ProjectsSection = ({ projects }: { projects: Project[] }) => {
     return (
         <Section id="projects" title="Projects">
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -159,6 +147,14 @@ const ContactSection = () => (
 );
 
 export default function Home() {
+  const [skills, setSkills] = useState<string[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
+
+  useEffect(() => {
+    getSkills().then(setSkills);
+    getProjects().then(setProjects);
+  }, []);
+
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground selection:bg-accent selection:text-accent-foreground">
       <AnimatedBackground />
@@ -167,8 +163,8 @@ export default function Home() {
         <main className="flex-1">
           <HeroSection />
           <AboutSection />
-          <SkillsSection />
-          <ProjectsSection />
+          <SkillsSection skills={skills} />
+          <ProjectsSection projects={projects} />
           <ContactSection />
         </main>
         <Footer />
