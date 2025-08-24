@@ -25,25 +25,25 @@ export type Certification = {
 
 
 const skills: Skill[] = [
-    { id: '1', name: 'React' },
-    { id: '2', name: 'Next.js' },
-    { id: '3', name: 'TypeScript' },
-    { id: '4', name: 'Tailwind CSS' },
+    { id: '1', name: 'Python' },
+    { id: '2', name: 'Java' },
+    { id: '3', name: 'SQL' },
+    { id: '4', name: 'HTML' },
     { id: '5', name: 'Firebase' },
-    { id: '6', name: 'Genkit' },
-    { id: '7', name: 'Node.js' },
+    { id: '6', name: 'CSS' },
+    { id: '7', name: 'GIT' },
     { id: '8', name: 'Google Cloud' }
 ];
 
 const projects: Project[] = [{
     id: '1',
-    title: 'AI-Powered Portfolio',
-    description: 'This very portfolio, built with Next.js and featuring a Genkit-powered contact form.',
-    technologies: ['Next.js', 'React', 'Genkit', 'Tailwind'],
-    liveUrl: '#',
-    githubUrl: '#',
+    title: ' Facial Recognition System with YOLOv8 and IoT Integration',
+    description: ' Trained a YOLOv8 model on 50,000+ facial images, achieving 87% accuracy (versus 82% with Haar Cascades) and 15 FPS on Raspberry Pi 4.If an unknown person is detected, it immediately sends a message through Telegram. This setup helps improve security by quickly alerting when someone new is spotted.',
+    technologies: ['Python', 'OpenCV', 'YOLOv8'],
+    liveUrl: 'https://github.com/Udaysurisetty027/Players_face_recognition_system',
+    githubUrl: 'https://github.com/Udaysurisetty027/Players_face_recognition_system',
     image: 'https://placehold.co/600x400.png',
-    aiHint: 'code editor',
+    aiHint: 'facial recognition',
 }, {
     id: '2',
     title: 'E-commerce Platform',
