@@ -56,8 +56,8 @@ const projects: Project[] = [{
     title: 'E-commerce Platform',
     description: 'A full-featured online store with a shopping cart, product catalog, and secure checkout.',
     technologies: ['Firebase', 'HTML', 'CSS' , 'JavaScript'],
-    liveUrl: '#',
-    githubUrl: '#',
+    liveUrl: 'https://e-commers-6f0bf.web.app/',
+    githubUrl: 'https://e-commers-6f0bf.web.app/',
     image: '/ecm.jpg',
     aiHint: 'online shopping',
 }, {
