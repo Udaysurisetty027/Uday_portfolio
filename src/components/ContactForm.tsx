@@ -11,8 +11,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Send, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useState } from "react";
+import { generateDraftReply, GenerateDraftReplyInput } from "@/ai/flows/generate-draft-reply";
 
-// 1. Get your Formspree endpoint URL from https://formspree.io/
 const FORMSPREE_URL = "https://formspree.io/f/movnaewl";
 
 const formSchema = z.object({
@@ -37,15 +37,6 @@ export function ContactForm() {
   });
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    if (FORMSPREE_URL === "https://formspree.io/f/your_form_id") {
-        toast({
-            title: "Setup Required",
-            description: "Please replace the placeholder Formspree URL in src/components/ContactForm.tsx with your own.",
-            variant: "destructive",
-        });
-        return;
-    }
-    
     setIsSubmitting(true);
     try {
         const response = await fetch(FORMSPREE_URL, {
@@ -62,6 +53,15 @@ export function ContactForm() {
                 description: "Thanks for reaching out! I'll get back to you soon.",
             });
             form.reset();
+
+            // AI Feature: Generate a draft reply
+            const draft = await generateDraftReply({name: values.name, message: values.message});
+            toast({
+                title: "AI Suggestion: Draft Reply",
+                description: <p className="text-sm">{draft}</p>,
+                duration: 15000, // Show for longer
+            });
+
         } else {
             throw new Error('Failed to send message');
         }
