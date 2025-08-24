@@ -4,7 +4,16 @@
 import { db } from '@/lib/firebase';
 import { collection, getDocs } from 'firebase/firestore';
 
+// To add, edit, or remove skills, just modify the array below.
 const defaultSkills = ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Firebase', 'Genkit', 'Node.js', 'Google Cloud'];
+
+/*
+ To add, edit, or remove projects, just modify the array below.
+ You can duplicate an existing project object to create a new one.
+ Make sure each project has a unique 'id'.
+ For the 'image' URL, you can use a service like https://placehold.co or your own image URLs.
+ The 'aiHint' is used for generating images in the future, so give it a couple of keywords.
+*/
 const defaultProjects = [{
     id: 'default-project-1',
     title: 'AI-Powered Portfolio',
