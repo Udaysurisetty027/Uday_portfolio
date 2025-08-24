@@ -49,7 +49,7 @@ const projects: Project[] = [{
     technologies: ['Python', 'OpenCV', 'YOLOv8'],
     liveUrl: 'https://github.com/Udaysurisetty027/Players_face_recognition_system',
     githubUrl: 'https://github.com/Udaysurisetty027/Players_face_recognition_system',
-    image: '/FACE_IOT.png',
+    image: '/project-facial-recognition.png',
     aiHint: 'facial recognition',
 }, {
     id: '2',
@@ -100,7 +100,7 @@ const certifications: Certification[] = [
         title: ' Digital Marketing',
         issuer: 'Hubspot',
         date: '2023-02-28',
-        url: 'https://www.hackerrank.com/certificates/iframe/33c4082a9384',
+        url: '#',
     }
 ];
 
