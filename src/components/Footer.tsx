@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Github, Linkedin, Twitter } from 'lucide-react';
+import { Github, Linkedin, Twitter, UserCog } from 'lucide-react';
 import { Button } from './ui/button';
 
 export function Footer() {
@@ -23,6 +23,11 @@ export function Footer() {
           <Button asChild variant="ghost" size="icon">
             <Link href="https://twitter.com" target="_blank" aria-label="Twitter">
               <Twitter className="h-5 w-5" />
+            </Link>
+          </Button>
+           <Button asChild variant="ghost" size="icon">
+            <Link href="/login" aria-label="Admin Login">
+              <UserCog className="h-5 w-5" />
             </Link>
           </Button>
         </div>
