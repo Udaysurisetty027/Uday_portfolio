@@ -1,14 +1,13 @@
 "use client";
 
 import { useTheme } from "@/components/theme-provider";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 
 const StrawHatIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg 
       xmlns="http://www.w3.org/2000/svg" 
-      width="16" 
-      height="16" 
+      width="24" 
+      height="24" 
       viewBox="0 0 24 24" 
       fill="none" 
       stroke="currentColor" 
@@ -28,13 +27,13 @@ const StrawHatIcon = (props: React.SVGProps<SVGSVGElement>) => (
 const JollyRogerIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg 
       xmlns="http://www.w3.org/2000/svg" 
-      width="16" 
-      height="16" 
+      width="24" 
+      height="24" 
       viewBox="0 0 24 24" 
       fill="currentColor"
       {...props}
     >
-      <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm3.5 9c.828 0 1.5.672 1.5 1.5S16.328 14 15.5 14s-1.5-.672-1.5-1.5.672-1.5 1.5-1.5zm-7 0c.828 0 1.5.672 1.5 1.5S9.328 14 8.5 14s-1.5-.672-1.5-1.5.672-1.5 1.5-1.5zm3.5 5c-2.336 0-4.426-1.02-5.832-2.734.22-.17.45-.327.69-.466 1.41-1.41 3.536-2.266 5.142-2.266s3.732.856 5.142 2.266c.24.14.47.295.69.466C16.426 15.98 14.336 16 12 16z" />
+      <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zM8.5 11c-.828 0-1.5.672-1.5 1.5S7.672 14 8.5 14s1.5-.672 1.5-1.5S9.328 11 8.5 11zm7 0c-.828 0-1.5.672-1.5 1.5S14.672 14 15.5 14s1.5-.672 1.5-1.5S16.328 11 15.5 11zM12 18c-2.485 0-4.764-1.07-6.383-2.818l1.724-.972c1.17 1.17 2.722 1.79 4.659 1.79s3.489-.62 4.659-1.79l1.724.972C16.764 16.93 14.485 18 12 18z" />
     </svg>
 );
 
@@ -43,15 +42,18 @@ export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="flex items-center space-x-2">
-      <JollyRogerIcon className="text-white" />
-      <Switch
-        id="theme-toggle"
-        checked={theme === 'light'}
-        onCheckedChange={toggleTheme}
-        aria-label="Toggle theme"
-      />
-      <StrawHatIcon />
-    </div>
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={toggleTheme}
+      aria-label="Toggle theme"
+      className="interactive-glow"
+    >
+      {theme === 'light' ? (
+        <JollyRogerIcon className="h-6 w-6" />
+      ) : (
+        <StrawHatIcon className="h-6 w-6" />
+      )}
+    </Button>
   );
 }
