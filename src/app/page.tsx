@@ -223,6 +223,23 @@ const CertificationsSection = ({ certifications }: { certifications: Certificati
   )
 };
 
+const IframeSection = () => (
+    <Section id="hackerrank-certificate" title="HackerRank Certificate">
+      <div className="max-w-4xl mx-auto">
+        <Card className="overflow-hidden interactive-glow">
+          <iframe
+            src="https://www.hackerrank.com/certificates/iframe/33c4082a9384"
+            width="100%"
+            height="500px"
+            style={{ border: 'none' }}
+            title="HackerRank SQL (Basic) Certificate"
+            loading="lazy"
+          />
+        </Card>
+      </div>
+    </Section>
+);
+
 const ContactSection = () => (
   <Section id="contact" title="Get In Touch" className="bg-secondary/50 dark:bg-card">
     <div className="max-w-3xl mx-auto">
@@ -253,6 +270,7 @@ export default function Home() {
                     <SkillsSection skills={skills} />
                     <ProjectsSection projects={projects} />
                     <CertificationsSection certifications={certifications} />
+                    <IframeSection />
                     <ContactSection />
                 </main>
                 <Footer />
