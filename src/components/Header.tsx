@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -37,7 +36,7 @@ export function Header() {
       <div className="container mx-auto flex h-20 items-center justify-between px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2 font-bold text-xl font-headline text-primary dark:text-primary-foreground">
           <Code className="h-6 w-6" />
-          <span>CodeCanvas</span>
+          <span>SUSK</span>
         </Link>
         <div className='flex items-center gap-4'>
         <nav className="hidden md:flex gap-6 items-center">

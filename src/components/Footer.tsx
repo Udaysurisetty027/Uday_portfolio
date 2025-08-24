@@ -8,7 +8,7 @@ export function Footer() {
     <footer className="bg-card text-card-foreground py-8">
       <div className="container mx-auto flex flex-col md:flex-row items-center justify-between gap-4 px-4 md:px-6">
         <p className="text-sm text-muted-foreground">
-          © {new Date().getFullYear()} CodeCanvas Portfolio. All rights reserved.
+          © {new Date().getFullYear()} SUSK Portfolio. All rights reserved.
         </p>
         <div className="flex gap-2">
           <Button asChild variant="ghost" size="icon">

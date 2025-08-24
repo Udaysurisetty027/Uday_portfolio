@@ -49,7 +49,7 @@ const projects: Project[] = [{
     technologies: ['Python', 'OpenCV', 'YOLOv8'],
     liveUrl: 'https://github.com/Udaysurisetty027/Players_face_recognition_system',
     githubUrl: 'https://github.com/Udaysurisetty027/Players_face_recognition_system',
-    image: '/project-facial-recognition.png',
+    image: '/FACE_IOT.png',
     aiHint: 'facial recognition',
 }, {
     id: '2',

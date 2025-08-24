@@ -59,7 +59,7 @@ const AboutSection = () => (
     <div className="flex flex-col md:flex-row items-center gap-12">
       <div className="w-full md:w-1/3">
         <Image
-          src="https://placehold.co/400x400.png"
+          src="/cht.png"
           alt="Uday sai kiran Surisetty"
           width={400}
           height={400}
